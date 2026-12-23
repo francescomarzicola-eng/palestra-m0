@@ -20,3 +20,5 @@ Impara Arduino e le schede elettroniche senza comprare niente. Tutto gira nel br
 - I disegni delle schede sono semplificati: per i collegamenti veri vale lo schema del produttore.
 
 Caratteri: Bricolage Grotesque e JetBrains Mono, licenza OFL in `font/`.
+
+Logo: disegnato in `icona-scura.svg`, sul grigio delle icone di iPhone in modalità scura. Quello di prima è rimasto nella cartella: `icona.png`.

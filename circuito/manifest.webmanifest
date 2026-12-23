@@ -1,1 +1,1 @@
-{"name":"Circuito","short_name":"Circuito","start_url":"./","scope":"./","display":"standalone","background_color":"#07513a","theme_color":"#07513a","lang":"it","icons":[{"src":"icona.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"Circuito","short_name":"Circuito","start_url":"./","scope":"./","display":"standalone","background_color":"#07513a","theme_color":"#07513a","lang":"it","icons":[{"src":"icona-scura.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
