@@ -31,7 +31,7 @@ const impronta = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-2
 
 // Ogni voce è {id, tipo, m, ...}: m è l'ora dell'ultima modifica. Una voce tolta resta come segno {via: true},
 // così un'importazione di una copia vecchia non la fa ricomparire.
-C.apri = ({nome, app, valida}) => {
+C.apri = ({nome, app, valida, prima = []}) => {
   let voci = new Map(), ascolta = () => {};
   const base = new Promise((ok, no) => {
     const r = indexedDB.open(nome, 1);
@@ -77,7 +77,7 @@ C.apri = ({nome, app, valida}) => {
     // Legge un file senza toccare niente e dice che cosa cambierebbe.
     leggiCopia: async testo => {
       let j; try { j = JSON.parse(testo); } catch { throw new Error(`Questo file non è una copia di ${app}, oppure è incompleto.`); }
-      if (j?.app !== app || !Array.isArray(j.voci)) throw new Error(`Questo file non è una copia di ${app}.`);
+      if (![app, ...prima].includes(j?.app) || !Array.isArray(j.voci)) throw new Error(`Questo file non è una copia di ${app}.`);
       if (await impronta(j.voci) !== j.impronta) throw new Error('Il file è stato modificato o danneggiato: non lo carico.');
       if (!j.voci.every(buona)) throw new Error('Il file contiene dati che non riconosco: non lo carico.');
       return j.voci;
@@ -138,7 +138,7 @@ C.apri = ({nome, app, valida}) => {
     const u = ultima();
     return C.el('section', {class: 'copie'}, C.el('h2', {}, 'I tuoi dati'),
       C.el('p', {}, `Stanno solo su questo dispositivo. ${u ? `Ultima copia salvata: ${C.quale(C.giorno(u)).toLowerCase()}.` : 'Non hai ancora salvato una copia.'}`),
-      C.el('div', {class: 'fila'}, C.el('button', {type: 'button', class: 'forte', onclick: D.salvaCopia}, 'Salva una copia'), C.el('button', {type: 'button', class: 'debole', onclick: D.carica}, 'Carica un file')),
+      C.el('div', {class: 'fila'}, C.el('button', {type: 'button', class: 'forte', onclick: D.salvaCopia}, 'Salva una copia'), C.el('button', {type: 'button', class: 'debole', onclick: D.carica}, 'Rimetti una copia')),
       C.el('details', {}, C.el('summary', {}, 'Copie automatiche'), C.el('p', {}, 'Una al giorno, le ultime dieci. Servono se cancelli qualcosa per sbaglio.'), lista));
   };
   D.avvisi = () => [!D.salvataggio && C.el('p', {class: 'allarme', role: 'alert'}, 'Non riesco a salvare su questo dispositivo: lo spazio potrebbe essere finito. Salva una copia prima di chiudere.'),

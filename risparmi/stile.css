@@ -7,15 +7,12 @@ h1{font-size:20px;font-weight:700}h1.solo{font-size:34px;font-weight:800;letter-
 h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}h3{font-size:17px;font-weight:700}
 .quadro{display:grid;gap:4px}.totale{font-size:clamp(50px,15.5vw,84px);font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap}
 .detto p{font-weight:500;font-size:18px}.detto .totale{font-variant-numeric:proportional-nums;font-size:clamp(50px,15.5vw,84px);font-weight:800;margin-bottom:4px}.detto .entrato{font-size:15px}
-.vuoto{max-width:190px!important}.barattolo{display:block;width:100%;max-width:400px;margin:4px auto 0;stroke:none}
-.vetro{fill:#ffffff40}.bordo{stroke:var(--inchiostro);stroke-width:4}.luce{stroke:#fff;stroke-width:7;opacity:.55}.coperchio{fill:var(--inchiostro)}.fessura{stroke:var(--verde);stroke-width:5}
-.fisse{fill:#0b4a37}.salva{fill:var(--rosa)}.speso{fill:#ffcf33}.resta{fill:#fff}.orlo{stroke:var(--inchiostro);stroke-width:2.5}.filo{stroke:var(--inchiostro);stroke-width:1.5}
-.nome{fill:var(--inchiostro);font-size:15px;font-weight:500}.quanto{fill:var(--inchiostro);font-size:19px;font-weight:800;letter-spacing:-.02em}
-.primo{display:grid;gap:14px;padding:12px 0 24px;max-width:460px;margin:auto}.primo h1{font-size:44px;font-weight:800;letter-spacing:-.04em}
-.scuro,.chiaro{border-radius:12px;min-height:52px;padding:12px 20px;background:var(--inchiostro);color:#fff}.chiaro{background:none;color:inherit;box-shadow:inset 0 0 0 2px}
+.torta{display:block;width:100%;max-width:480px;margin:4px auto 0;stroke:none}.vuota{max-width:210px}.piatto{fill:#ffffff40;stroke:var(--inchiostro);stroke-width:4;stroke-dasharray:2 9;stroke-linecap:round}.spicchio{stroke:var(--inchiostro);stroke-width:2.5;stroke-linejoin:round;cursor:pointer}
+.filo{stroke:var(--inchiostro);stroke-width:1.5}
+.nome{fill:var(--inchiostro);font-size:13.5px;font-weight:600}.quanto{fill:var(--inchiostro);font-size:16px;font-weight:800;letter-spacing:-.02em}
 .algiorno{background:#ffd6e0;color:#04140d;display:flex;align-items:center;gap:16px;padding:16px max(16px,calc(50vw - 520px))}.algiorno b{flex:none;font-size:32px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.algiorno p{font-size:15px;line-height:1.3;max-width:44ch}
 .colonne{padding:28px max(16px,calc(50vw - 520px));display:grid;gap:34px}
-.categorie{list-style:none;padding:0;margin:8px 0 0}.categorie button{width:100%;display:grid;grid-template-columns:1fr auto;gap:5px 12px;text-align:left;padding:11px 0;font-size:18px}.categorie small{grid-column:1/-1}
+.categorie{list-style:none;padding:0;margin:8px 0 0}.categorie button{width:100%;display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:5px 14px;text-align:left;padding:11px 0;font-size:18px}.tacca{width:18px;height:36px;border-radius:5px;box-shadow:0 0 0 1.5px var(--testo)}
 .barra{grid-column:1/-1;display:flex;gap:2px;height:12px;border-radius:4px;background:var(--filo);overflow:hidden}.barra .ok{background:var(--barra)}.barra .oltre{background:var(--barroltre)}
 .consigli{display:grid;gap:16px;align-content:start}.consigli p{color:var(--tenue);font-size:16px;margin-top:2px}
 .foglio{padding:20px max(16px,calc(50vw - 340px));display:grid;gap:16px}
@@ -32,5 +29,11 @@ i.entra{background:#fff}i.esce{background:var(--inchiostro)}.legenda{display:fle
 .letto{display:grid;gap:8px;justify-items:start}.letto h3{font-size:22px;font-weight:800}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--filo)}th:first-child,td:first-child{text-align:left}
 .fondo{display:grid;gap:10px;border-top:1px solid var(--filo);padding-top:20px}.fondo .totale{font-size:46px}
 .rigo{grid-template-columns:1fr 130px;align-items:center;font-size:17px;font-weight:500}.rigo input{text-align:right}.budget{gap:10px}.budget h2{margin-top:20px}.fissa{display:grid;grid-template-columns:1fr 100px 40px;gap:8px;margin-bottom:8px}.fissa input:nth-child(2){text-align:right}.fissa button{padding:4px}[aria-invalid=true]{border-color:var(--oltre);border-width:2px}.margine{font-size:17px}.margine b{font-size:24px;font-weight:800}
-.nuova{color:var(--inchiostro)!important}.nuova svg{background:var(--verde);width:50px;height:50px;padding:12px;border-radius:16px}
 @media(min-width:760px){.quadro{grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding-bottom:16px}.colonne{grid-template-columns:1.2fr 1fr;gap:60px}}
+.c-Casa{fill:#1b5fd1;background:#1b5fd1}.c-Cibo{fill:#ffcf33;background:#ffcf33}.c-Trasporti{fill:#ff7a45;background:#ff7a45}.c-Svago{fill:#8f6bff;background:#8f6bff}.c-Shopping{fill:#ffb0c6;background:#ffb0c6}.c-Regali{fill:#d9284f;background:#d9284f}.c-Salute{fill:#9fe8ff;background:#9fe8ff}.c-Abbonamenti{fill:#fff;background:#fff}.c-Altro,.c-Ilresto{fill:#9aa8a1;background:#9aa8a1}
+.casella{margin:4px 0 14px;display:grid;gap:8px}.casella>div:first-child{display:flex;gap:8px;align-items:stretch;background:#fff;border-radius:16px;padding:6px}
+.casella textarea{flex:1;min-width:0;border:0;background:none;color:var(--inchiostro);font-size:22px;font-weight:600;line-height:1.3;padding:11px 10px;resize:none;min-height:52px;overflow:auto}.casella textarea::placeholder{color:#5d7268;opacity:1}.casella textarea:focus{outline:0}.casella>div:first-child:focus-within{box-shadow:0 0 0 3px var(--inchiostro)}
+.casella form,.casella div>button{border-radius:11px}.casella>div:first-child button{background:var(--inchiostro);color:#fff;min-width:88px;font-size:18px;font-weight:700}
+.capito{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.capito:empty{display:none}.capito p{font-weight:600;margin-right:auto}.capito select,.capito button{width:auto;background:var(--inchiostro);color:#fff;border:0;min-height:44px;padding:6px 14px;font-size:16px;font-weight:600;border-radius:11px}
+.avanza{margin-top:6px}.pila{display:grid;gap:34px;align-content:start}.colonne section{min-width:0}
+.pila,.pila>section,.colonne>*{min-width:0;grid-template-columns:minmax(0,1fr)}.voce span,.categorie span{min-width:0}.voce b{flex:none}.casella>div:first-child button{align-self:end;min-height:52px}

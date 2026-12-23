@@ -1,6 +1,6 @@
 {
 const {el, svg} = C, e = K.euro, D = C.apri({nome: 'risparmi', app: 'Risparmi', valida: K.valida});
-let pagina = 'mese', mese = C.giorno().slice(0, 7), cerca = '';
+let pagina = 'mese', mese = C.giorno().slice(0, 7), cerca = '', scritto = '', correzione = null;
 const vista = document.querySelector('#vista');
 const nomeMese = (m, o = {month: 'long', year: 'numeric'}) => C.scrivi(`${m}-01`, o);
 const attuale = () => C.giorno().slice(0, 7);
@@ -9,7 +9,8 @@ const attuale = () => C.giorno().slice(0, 7);
 function modulo(v, tipo = v?.tipo || 'spesa') {
   let cat = v?.cat || null, con = v?.con || 'Carta', stip = v?.stipendio ?? true;
   const importo = el('input', {id: 'importo', class: 'cifra', inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', 'aria-label': 'Importo in euro', value: v ? (v.c / 100).toFixed(2).replace('.', ',') : ''});
-  const nota = el('input', {id: 'nota', autocomplete: 'off', maxlength: 200, placeholder: tipo === 'spesa' ? 'Che cosa hai comprato' : 'Per esempio: tredicesima', value: v?.nota || ''});
+  const nota = el('input', {id: 'nota', autocomplete: 'off', maxlength: 200, placeholder: tipo === 'spesa' ? 'Che cosa hai comprato' : 'Per esempio: tredicesima', 'aria-label': 'Nome', value: v?.nota || ''});
+  const det = el('input', {id: 'det', autocomplete: 'off', maxlength: 300, placeholder: 'Dettagli, se servono', 'aria-label': 'Dettagli', value: v?.det || ''});
   const giorno = el('input', {id: 'giorno', type: 'date', max: '2099-12-31', value: v?.g || (mese === attuale() ? C.giorno() : `${mese}-01`)});
   const errore = el('p', {class: 'errore', role: 'alert'});
   const scelte = (voci, quale, metti) => { const b = voci.map(([x, nome, stile]) => el('button', {type: 'button', class: stile || '', 'aria-pressed': String(quale === x), onclick: ev => { b.forEach(y => y.setAttribute('aria-pressed', String(y === ev.currentTarget))); metti(x); errore.textContent = ''; }}, nome)); return b; };
@@ -19,14 +20,14 @@ function modulo(v, tipo = v?.tipo || 'spesa') {
     if (!c) { errore.textContent = 'Scrivi un importo, per esempio 12,50.'; importo.focus(); return; }
     if (tipo === 'spesa' && !cat) { errore.textContent = 'Scegli una categoria.'; return; }
     if (!C.eGiorno(giorno.value)) { errore.textContent = 'Scegli una data.'; return; }
-    const base = {id: v?.id, tipo, c, g: giorno.value, nota: nota.value.trim()};
+    const base = {id: v?.id, tipo, c, g: giorno.value, nota: nota.value.trim(), det: det.value.trim()};
     D.metti(tipo === 'spesa' ? {...base, cat, con} : {...base, stipendio: stip});
     d.close(); C.avviso(v ? 'Modificata.' : tipo === 'spesa' ? `${e(c)} in ${cat}` : `Entrata di ${e(c)}`);
   }},
     !v && el('div', {class: 'scambio'}, scelte([['spesa', 'Spesa'], ['entrata', 'Entrata']], tipo, t => { d.close(); modulo(null, t); })),
     el('div', {class: 'grande'}, importo, el('span', {'aria-hidden': 'true'}, '€')),
     tipo === 'spesa' ? el('div', {class: 'griglia', role: 'group', 'aria-label': 'Categoria'}, scelte(K.CATEGORIE.map(c => [c, c]), cat, x => { cat = x; })) : el('div', {class: 'scambio'}, scelte([[true, 'Stipendio'], [false, 'Altra entrata']], stip, x => { stip = x; })),
-    nota,
+    nota, det,
     el('div', {class: 'due'}, giorno, tipo === 'spesa' && el('div', {class: 'scambio'}, scelte([['Carta', 'Carta'], ['Contanti', 'Contanti']], con, x => { con = x; }))),
     errore, el('button', {class: 'forte'}, v ? 'Salva le modifiche' : 'Aggiungi'),
     v && el('button', {type: 'button', class: 'togli', onclick: () => { d.close(); C.avviso('Eliminata.', D.togli(v.id)); }}, 'Elimina'));
@@ -36,61 +37,75 @@ function modulo(v, tipo = v?.tipo || 'spesa') {
 
 // ---------- Il mese ----------
 const riga = v => el('li', {}, el('button', {type: 'button', class: 'voce', onclick: () => modulo(v)},
-  el('span', {}, v.nota || (v.tipo === 'spesa' ? v.cat : v.stipendio ? 'Stipendio' : 'Entrata'), el('small', {}, v.tipo === 'spesa' ? `${v.cat}, ${v.con.toLowerCase()}` : v.stipendio ? 'Stipendio' : 'Entrata')),
+  el('span', {}, v.nota || (v.tipo === 'spesa' ? v.cat : v.stipendio ? 'Stipendio' : 'Entrata'), el('small', {}, [v.tipo === 'spesa' ? `${v.cat}, ${v.con.toLowerCase()}` : 'Entrata', v.det].filter(Boolean).join('. '))),
   el('b', {class: v.tipo}, `${v.tipo === 'spesa' ? '' : '+'}${e(v.c)}`)));
 const perGiorno = l => [...Map.groupBy(l.sort((a, b) => a.g === b.g ? b.m - a.m : a.g < b.g ? 1 : -1), v => v.g)].map(([g, x]) => el('section', {class: 'giorno'}, el('h3', {}, C.quale(g)), el('ul', {class: 'elenco'}, x.map(riga))));
 
-// Il barattolo: pieno è quello che è entrato, ogni strato è proporzionale a dove è andato, in alto quello che resta.
-function barattolo(r) {
-  const strati = [['Fisse', r.fisse, 'fisse'], ['Salvadanaio', r.risparmio, 'salva'], ['Speso', r.speso, 'speso'], ['Resta', Math.max(0, r.resta), 'resta']].filter(s => s[1]);
-  const tot = strati.reduce((a, s) => a + s[1], 0), alto = 262, giu = 308, g = svg('svg', {viewBox: strati.length ? '0 0 330 330' : '0 0 190 330', class: strati.length ? 'barattolo' : 'barattolo vuoto', role: 'img', 'aria-label': strati.map(s => `${s[0]} ${e(s[1])}`).join(', ') || 'Barattolo vuoto'});
-  const corpo = 'M34 46C34 58 14 60 14 84V282Q14 310 42 310H148Q176 310 176 282V84C176 60 156 58 156 46Z';
-  g.append(svg('defs', {}, svg('clipPath', {id: 'dentro'}, svg('path', {d: corpo}))), svg('path', {d: corpo, class: 'vetro'}));
-  const p = svg('g', {'clip-path': 'url(#dentro)'}); g.append(p);
-  let y = giu + 4, etichetta = 340;
-  for (const [nome, c, classe] of strati) {
-    const h = c / tot * alto; y -= h;
-    p.append(svg('rect', {x: 0, y: y.toFixed(1), width: 200, height: (h + .5).toFixed(1), class: classe}), svg('path', {d: `M0 ${y.toFixed(1)}H200`, class: 'orlo'}));
-    const cy = Math.min(etichetta - 42, y + h / 2); etichetta = cy;
-    g.append(svg('path', {d: `M177 ${(y + h / 2).toFixed(1)}L196 ${cy.toFixed(1)}`, class: 'filo'}), Object.assign(svg('text', {x: 202, y: (cy - 1).toFixed(1), class: 'nome'}), {textContent: nome}), Object.assign(svg('text', {x: 202, y: (cy + 18).toFixed(1), class: 'quanto'}), {textContent: e(c)}));
+// La torta: uno spicchio per categoria, dal più grande in senso orario. Nome e importo stanno accanto.
+function torta(r) {
+  let l = r.cat.filter(c => c.speso).sort((a, b) => b.speso - a.speso); if (l.length > 7) l = [...l.slice(0, 6), {nome: 'Il resto', speso: l.slice(6).reduce((a, c) => a + c.speso, 0)}];
+  const X = 180, Y = 150, R = 94, g = svg('svg', {viewBox: l.length ? '0 0 360 300' : '80 50 200 200', class: l.length ? 'torta' : 'torta vuota', role: 'img', 'aria-label': l.map(c => `${c.nome} ${e(c.speso)}`).join(', ') || 'Nessuna spesa'});
+  if (!l.length) { g.append(svg('circle', {cx: X, cy: Y, r: R, class: 'piatto'})); return g; }
+  let giro = -Math.PI / 2; const punto = (a, d) => [X + Math.cos(a) * d, Y + Math.sin(a) * d], posti = l.map(c => { const da = giro, a = giro += c.speso / r.speso * 2 * Math.PI, m = (da + a) / 2; return {c, da, a, m, destra: Math.cos(m) >= 0, y: punto(m, R + 12)[1]}; });
+  for (const {c, da, a} of posti) {
+    const d = l.length === 1 ? `M${X} ${Y - R}A${R} ${R} 0 1 1 ${X - .01} ${Y - R}Z` : `M${X} ${Y}L${punto(da, R).map(n => n.toFixed(2)).join(' ')}A${R} ${R} 0 ${a - da > Math.PI ? 1 : 0} 1 ${punto(a, R).map(n => n.toFixed(2)).join(' ')}Z`;
+    const f = svg('path', {d, class: `spicchio c-${c.nome.replace(' ', '')}`}); if (c.budget != null) f.addEventListener('click', () => categoria(r, c)); g.append(f);
   }
-  g.append(svg('path', {d: corpo, class: 'bordo'}), svg('path', {d: 'M34 96V250', class: 'luce'}), svg('rect', {x: 26, y: 18, width: 138, height: 28, rx: 7, class: 'coperchio'}), svg('path', {d: 'M76 18H114', class: 'fessura'}));
+  // Scritte in due colonne: distanti almeno 40, mai fuori dal disegno.
+  for (const lato of [true, false]) {
+    const q = posti.filter(o => o.destra === lato).sort((a, b) => a.y - b.y); let y = -99;
+    for (const o of q) y = o.y = Math.max(20, o.y, y + 40); y = 999; for (const o of q.reverse()) y = o.y = Math.min(280, o.y, y - 40);
+    for (const {c, m, y: t} of q) { const [x1, y1] = punto(m, R + 2), x = lato ? 290 : 70, fine = lato ? 'start' : 'end';
+      g.append(svg('path', {d: `M${x1.toFixed(1)} ${y1.toFixed(1)}L${lato ? 285 : 75} ${t.toFixed(1)}`, class: 'filo'}), Object.assign(svg('text', {x, y: (t - 2).toFixed(1), class: 'nome', 'text-anchor': fine}), {textContent: c.nome}), Object.assign(svg('text', {x, y: (t + 15).toFixed(1), class: 'quanto', 'text-anchor': fine}), {textContent: e(c.speso)})); }
+  }
+  const su = Math.min(Y - R - 6, ...posti.map(o => o.y - 16)), giu = Math.max(Y + R + 6, ...posti.map(o => o.y + 21)); g.setAttribute('viewBox', `-16 ${su} 392 ${giu - su}`);
   return g;
+}
+
+// ---------- La casella: scrivi come ti viene, l'app capisce ----------
+function casella() {
+  const sotto = el('div', {class: 'capito', 'aria-live': 'polite'}), t = el('textarea', {id: 'scrivi', rows: 1, enterkeyhint: 'done', autocomplete: 'off', placeholder: '12,50 pizza', 'aria-label': 'Scrivi una spesa, per esempio 12,50 pizza', value: scritto,
+    oninput: () => { scritto = t.value; correzione = null; capisci(); }, onkeydown: ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); segna(); } }});
+  const ora = () => { const r = K.leggi(D, scritto); if (r.buone.length === 1 && correzione) Object.assign(r.buone[0], correzione); return r; };
+  function capisci() {
+    const {buone, no} = ora(), v = buone[0]; t.style.height = 'auto'; if (scritto) t.style.height = `${Math.min(220, t.scrollHeight + 4)}px`;
+    if (!scritto.trim()) return sotto.replaceChildren();
+    if (!v) return sotto.replaceChildren(el('p', {}, 'Manca il prezzo.'));
+    if (buone.length > 1 || no.length) { const m = buone.filter(x => x.tipo).length, p = buone.length - m; return sotto.replaceChildren(el('p', {}, [m && `${m} ${m === 1 ? 'movimento' : 'movimenti'}`, p && `${p} ${p === 1 ? 'voce' : 'voci'} del piano`, no.length && `${no.length} ${no.length === 1 ? 'riga' : 'righe'} senza prezzo`].filter(Boolean).join(', '))); }
+    if (v.genere) return sotto.replaceChildren(el('p', {}, `Piano del mese: ${v.nome}, ${e(v.c)}`));
+    if (v.tipo === 'entrata') return sotto.replaceChildren(el('p', {}, `Entrata di ${e(v.c)}, ${C.quale(v.g).toLowerCase()}`));
+    const cambia = x => { correzione = {...correzione, ...x}; capisci(); };
+    sotto.replaceChildren(el('p', {}, `${e(v.c)}, ${C.quale(v.g).toLowerCase()}`), el('select', {id: 'cat-capita', 'aria-label': 'Categoria', onchange: ev => cambia({cat: ev.target.value})}, K.CATEGORIE.map(c => el('option', {value: c, selected: c === v.cat}, c))), el('button', {type: 'button', 'aria-label': `Pagato con ${v.con}, tocca per cambiare`, onclick: () => cambia({con: v.con === 'Carta' ? 'Contanti' : 'Carta'})}, v.con));
+  }
+  function segna() {
+    const {buone, no} = ora(); if (!buone.length) { capisci(); return t.focus(); }
+    const lista = buone.length > 1, v = buone[0];
+    scritto = no.join('\n'); correzione = null; if (v.g && !buone.some(x => x.g?.startsWith(mese))) mese = v.g.slice(0, 7);
+    const prima = new Set([...D.tutte('spesa'), ...D.tutte('entrata')].map(x => x.id)), r = K.aggiungi(D, buone, lista), nuove = [...D.tutte('spesa'), ...D.tutte('entrata')].filter(x => !prima.has(x.id));
+    mostra(); document.querySelector('#scrivi')?.blur();
+    C.avviso(no.length ? `Segnato il resto: ${no.length === 1 ? 'questa riga non ha' : 'queste righe non hanno'} un prezzo.` : lista ? `Segnati ${r.messe}${r.ripetute ? `, ${r.ripetute} c'erano già` : ''}.` : v.genere ? 'Piano aggiornato.' : v.tipo === 'entrata' ? `Entrata di ${e(v.c)}` : `${e(v.c)} in ${v.cat}`, nuove.length && !r.piano ? () => nuove.forEach(x => D.togli(x.id)) : null);
+  }
+  requestAnimationFrame(capisci);
+  return el('form', {class: 'casella', onsubmit: ev => { ev.preventDefault(); segna(); }}, el('div', {}, t, el('button', {}, 'Segna')), sotto);
 }
 const cambiaMese = () => el('div', {class: 'mesi'},
   el('button', {type: 'button', 'aria-label': 'Mese prima', onclick: () => { mese = K.mesePiu(mese, -1); mostra(); }}, C.icona('M15 5l-7 7 7 7')), el('h1', {}, nomeMese(mese)),
   el('button', {type: 'button', 'aria-label': 'Mese dopo', disabled: mese >= K.mesePiu(attuale(), 1), onclick: () => { mese = K.mesePiu(mese, 1); mostra(); }}, C.icona('M9 5l7 7-7 7')));
 function categoria(r, c) {
   const l = r.spese.filter(s => s.cat === c.nome);
-  C.finestra(c.nome, el('p', {}, `${e(c.speso)} su ${e(c.budget)} a ${nomeMese(r.m, {month: 'long'}).toLowerCase()}.`), l.length ? el('div', {onclick: ev => { if (ev.target.closest('.voce')) ev.currentTarget.closest('dialog').close(); }}, perGiorno(l)) : el('p', {}, 'Nessuna spesa.'));
+  C.finestra(c.nome, el('p', {}, `${e(c.speso)}${c.budget ? ` su ${e(c.budget)}` : ''} a ${nomeMese(r.m, {month: 'long'}).toLowerCase()}.`), l.length ? el('div', {onclick: ev => { if (ev.target.closest('.voce')) ev.currentTarget.closest('dialog').close(); }}, perGiorno(l)) : el('p', {}, 'Nessuna spesa.'));
 }
+const elencoMovimenti = l => l.length ? [el('p', {class: 'conto'}, `${l.length} ${l.length === 1 ? 'movimento' : 'movimenti'}`), ...perGiorno(l)] : [el('p', {class: 'conto'}, 'Niente, per ora.')];
 function paginaMese() {
-  const r = K.mese(D, mese), vuota = !D.tutte('piano').length && !D.tutte('spesa').length && !D.tutte('entrata').length;
-  if (vuota) return [el('header', {class: 'campo'}, el('div', {class: 'primo'}, el('h1', {}, 'Risparmi'), barattolo(r), el('p', {class: 'guida'}, 'Se hai il file preparato con i dati del tuo foglio, caricalo. Altrimenti parti dal budget.'),
-    el('div', {class: 'fila'}, el('button', {type: 'button', class: 'scuro', onclick: D.carica}, 'Carica il file'), el('button', {type: 'button', class: 'chiaro', onclick: () => vai('budget')}, 'Imposta il budget'))))];
-  const sopra = r.resta < 0, consigli = K.consigli(D, mese);
-  return [el('header', {class: 'campo'}, cambiaMese(), el('div', {class: 'quadro'},
-      el('div', {class: 'detto'}, el('p', {class: 'totale'}, e(Math.abs(r.resta))), el('p', {}, sopra ? 'in meno di quello che è entrato' : r.giorniRimasti ? 'restano, tolte fisse e salvadanaio' : 'rimasti a fine mese'),
-        el('p', {class: 'entrato'}, `Entrati ${e(r.entrato)}${r.previsto && r.stipendio ? ', con lo stipendio previsto' : ''}`)), barattolo(r))),
+  const r = K.mese(D, mese), sopra = r.resta < 0, consigli = K.consigli(D, mese), mov = [...D.tutte('spesa'), ...D.tutte('entrata')], lista = el('div');
+  const riempi = () => { const q = cerca.trim().toLowerCase(); lista.replaceChildren(...elencoMovimenti(mov.filter(v => q ? `${v.nota} ${v.det || ''} ${v.cat || 'entrata'} ${v.con || ''}`.toLowerCase().includes(q) : v.g.startsWith(mese)))); }; riempi();
+  return [el('header', {class: 'campo'}, cambiaMese(), casella(), el('div', {class: 'quadro'},
+      el('div', {class: 'detto'}, el('p', {class: 'totale'}, e(r.speso)), el('p', {}, `spesi a ${nomeMese(mese, {month: 'long'}).toLowerCase()}`),
+        r.entrato > 0 && el('p', {class: 'avanza'}, sopra ? 'Sei sotto di ' : 'Ti restano ', el('b', {}, e(Math.abs(r.resta))), r.fisse + r.risparmio > 0 && ', tolte spese fisse e salvadanaio', '.', r.previsto && r.stipendio > 0 && ` Conta anche lo stipendio previsto di ${e(r.stipendio)}, non ancora segnato.`)), torta(r))),
     r.giorniRimasti > 0 && r.budget > 0 && el('section', {class: 'algiorno'}, el('b', {}, e(r.alGiorno)), el('p', {}, r.budget > r.speso ? `al giorno fino a fine mese, per stare nel budget di ${e(r.budget)}` : `al giorno: il budget di ${e(r.budget)} è finito, ${e(r.speso - r.budget)} in più`)),
-    el('div', {class: 'colonne'}, el('section', {}, el('h2', {}, 'Dove vanno'), el('ul', {class: 'categorie'}, r.cat.map(c => {
-      const oltre = c.speso > c.budget, tot = Math.max(c.speso, c.budget, 1);
-      return el('li', {}, el('button', {type: 'button', onclick: () => categoria(r, c)}, el('span', {}, c.nome), el('b', {}, e(c.speso)),
-        el('i', {class: 'barra', 'aria-hidden': 'true'}, el('i', {class: 'ok', stile: {width: `${Math.min(c.speso, c.budget) / tot * 100}%`}}), oltre && el('i', {class: 'oltre', stile: {width: `${(c.speso - c.budget) / tot * 100}%`}})),
-        el('small', {}, oltre ? `${e(c.speso - c.budget)} oltre i ${e(c.budget)} previsti` : c.budget ? `restano ${e(c.budget - c.speso)} su ${e(c.budget)}` : 'nessun budget')));
-    }))),
-    consigli.length > 0 && el('section', {class: 'consigli'}, el('h2', {}, 'Da guardare'), consigli.slice(0, 4).map(([t, x]) => el('div', {}, el('h3', {}, t), el('p', {}, x)))))];
-}
-
-// ---------- Movimenti ----------
-function paginaMovimenti() {
-  const lista = el('div'), riempi = () => {
-    const q = cerca.trim().toLowerCase(), l = [...D.tutte('spesa'), ...D.tutte('entrata')].filter(v => q ? `${v.nota} ${v.cat || 'entrata stipendio'} ${v.con || ''}`.toLowerCase().includes(q) : v.g.startsWith(mese));
-    const sp = l.filter(v => v.tipo === 'spesa').reduce((a, v) => a + v.c, 0);
-    lista.replaceChildren(...(l.length ? [el('p', {class: 'conto'}, `${l.length} ${l.length === 1 ? 'movimento' : 'movimenti'}, ${e(sp)} spesi${q ? ' in tutti i mesi' : ''}`), ...perGiorno(l)] : [el('p', {class: 'conto'}, q ? 'Nessun movimento con questa parola.' : 'Nessun movimento in questo mese. Tocca + per aggiungere il primo.')]));
-  };
-  riempi();
-  return [el('header', {class: 'campo basso'}, cambiaMese()), el('div', {class: 'foglio'}, el('input', {id: 'cerca', type: 'search', placeholder: 'Cerca in tutti i mesi', 'aria-label': 'Cerca', value: cerca, oninput: ev => { cerca = ev.target.value; riempi(); }}), lista)];
+    el('div', {class: 'colonne'}, el('div', {class: 'pila'}, r.speso > 0 && el('section', {}, el('h2', {}, 'Dove vanno'), el('ul', {class: 'categorie'}, r.cat.filter(c => c.speso).sort((a, b) => b.speso - a.speso).map(c => el('li', {}, el('button', {type: 'button', onclick: () => categoria(r, c)}, el('i', {class: `tacca c-${c.nome}`}), el('span', {}, c.nome, el('small', {}, `${Math.round(c.speso / r.speso * 100)}% ${c.budget ? c.speso > c.budget ? `, ${e(c.speso - c.budget)} oltre il budget` : `, restano ${e(c.budget - c.speso)}` : ''}`.replace(' ,', ','))), el('b', {}, e(c.speso))))))),
+      r.speso > 0 && consigli.length > 0 && el('section', {class: 'consigli'}, el('h2', {}, 'Da guardare'), consigli.slice(0, 2).map(([t, x]) => el('div', {}, el('h3', {}, t), el('p', {}, x))))),
+      mov.length > 0 && el('section', {}, el('h2', {}, 'Movimenti'), el('input', {id: 'cerca', type: 'search', placeholder: 'Cerca in tutti i mesi', 'aria-label': 'Cerca', value: cerca, oninput: ev => { cerca = ev.target.value; riempi(); }}), lista))];
 }
 
 // ---------- Anno ----------
@@ -128,7 +143,7 @@ function paginaBudget() {
   const m = attuale(), p = K.piano(D, m);
   bozza ||= {stipendio: p.stipendio, risparmio: p.risparmio, cat: {...p.cat}, fisse: p.fisse.map(f => ({...f}))};
   const tot = el('p', {class: 'margine', role: 'status'}), somme = () => {
-    const u = bozza.risparmio + K.CATEGORIE.reduce((a, c) => a + bozza.cat[c], 0) + bozza.fisse.reduce((a, f) => a + f.c, 0), d = bozza.stipendio - u;
+    const u = bozza.risparmio + K.CATEGORIE.reduce((a, c) => a + (bozza.cat[c] || 0), 0) + bozza.fisse.reduce((a, f) => a + f.c, 0), d = bozza.stipendio - u;
     tot.replaceChildren(el('b', {}, e(Math.abs(d))), d < 0 ? ' in più dello stipendio: il piano non sta in piedi.' : ' di margine ogni mese.');
   };
   const conta = (nome, valore, id, metti) => { const l = campo(nome, valore, id, {oninput: ev => { const c = leggi(ev.target); ev.target.setAttribute('aria-invalid', String(c == null)); if (c != null) { metti(c); somme(); } }}); l.className = 'rigo'; return l; };
@@ -137,25 +152,25 @@ function paginaBudget() {
     el('input', {'aria-label': 'Nome della spesa fissa', value: f.nome, maxlength: 80, oninput: ev => { f.nome = ev.target.value; }}), el('input', {'aria-label': `Importo di ${f.nome || 'spesa fissa'}`, inputmode: 'decimal', value: (f.c / 100).toFixed(2).replace('.', ','), oninput: ev => { const c = leggi(ev.target); ev.target.setAttribute('aria-invalid', String(c == null)); if (c != null) { f.c = c; somme(); } }}),
     el('button', {type: 'button', 'aria-label': `Togli ${f.nome}`, onclick: () => { bozza.fisse.splice(i, 1); disegna(); somme(); }}, C.icona('M6 6l12 12M18 6L6 18')))));
   disegna();
-  return [el('header', {class: 'campo basso'}, el('h1', {class: 'solo'}, 'Budget'), tot), el('form', {class: 'foglio budget', onsubmit: ev => {
+  return [el('header', {class: 'campo basso'}, el('h1', {class: 'solo'}, 'Il piano'), tot), el('form', {class: 'foglio budget', onsubmit: ev => {
     ev.preventDefault(); if (ev.target.querySelector('[aria-invalid=true]')) return C.avviso('Un importo non è un numero.');
-    const b = bozza; bozza = null; D.metti({id: `piano-${m}`, tipo: 'piano', mese: m, ...b, fisse: b.fisse.filter(f => f.nome.trim() || f.c)}); C.avviso(`Budget salvato, da ${nomeMese(m, {month: 'long'}).toLowerCase()} in poi.`);
+    const b = bozza; bozza = null; D.metti({id: `piano-${m}`, tipo: 'piano', mese: m, ...b, fisse: b.fisse.filter(f => f.nome.trim() || f.c)}); C.avviso(`Piano salvato, da ${nomeMese(m, {month: 'long'}).toLowerCase()} in poi.`);
   }}, conta('Stipendio tipico', bozza.stipendio, 'b-stip', c => { bozza.stipendio = c; }), conta('Salvadanaio ogni mese', bozza.risparmio, 'b-risp', c => { bozza.risparmio = c; }),
-    el('h2', {}, 'Spese di tutti i giorni'), K.CATEGORIE.map(c => conta(c, bozza.cat[c], `b-${c}`, x => { bozza.cat[c] = x; })),
+    el('h2', {}, 'Budget per categoria'), K.CATEGORIE.map(c => conta(c, bozza.cat[c], `b-${c}`, x => { bozza.cat[c] = x; })),
     el('h2', {}, 'Spese fisse'), fisse, el('button', {type: 'button', class: 'debole', onclick: () => { bozza.fisse.push({nome: '', c: 0}); disegna(); fisse.lastChild.querySelector('input').focus(); }}, 'Aggiungi una spesa fissa'),
-    el('button', {class: 'forte'}, 'Salva il budget')),
+    el('button', {class: 'forte'}, 'Salva il piano')),
     el('div', {class: 'foglio'}, D.paginaCopie(), el('button', {type: 'button', class: 'debole', onclick: () => D.condividi(K.csv(D), `risparmi-${C.giorno()}.csv`, 'text/csv').catch(() => C.avviso('Non sono riuscito a creare il file.'))}, 'Esporta per Google Fogli'))];
 }
 
 // ---------- Navigazione ----------
-const PAGINE = {mese: ['Mese', 'M7 3h10M6 7h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM6 13h12', paginaMese], movimenti: ['Movimenti', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', paginaMovimenti], nuova: ['Aggiungi', 'M12 5v14M5 12h14'], anno: ['Andamento', 'M5 20V11M12 20V4M19 20v-6', paginaAnno], budget: ['Budget', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', paginaBudget]};
-function vai(p) { if (p === 'nuova') return modulo(); if (p !== 'budget') bozza = null; if (p === 'mese' && pagina === 'mese') mese = attuale(); pagina = p; mostra(); scrollTo(0, 0); }
+const PAGINE = {mese: ['Mese', 'M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.5 8H16z', paginaMese], anno: ['Andamento', 'M5 20V11M12 20V4M19 20v-6', paginaAnno], budget: ['Piano', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', paginaBudget]};
+function vai(p) { if (p !== 'budget') bozza = null; if (p === 'mese' && pagina === 'mese') mese = attuale(); pagina = p; mostra(); scrollTo(0, 0); }
 function mostra() {
-  document.querySelector('#nav').replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', class: id === 'nuova' ? 'nuova' : '', 'aria-current': id === pagina && 'page', 'aria-label': id === 'nuova' && 'Aggiungi spesa o entrata', onclick: () => vai(id)}, C.icona(d), id !== 'nuova' && nome)));
+  document.querySelector('#nav').replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', 'aria-current': id === pagina && 'page', onclick: () => vai(id)}, C.icona(d), nome)));
   const [testata, ...resto] = PAGINE[pagina][2]();
   vista.replaceChildren(...[testata, ...D.avvisi(), ...resto].filter(Boolean));
 }
-D.quandoCambia(() => { const y = scrollY; mostra(); scrollTo(0, y); });
+D.quandoCambia(() => { if (pagina === 'mese' && mese > attuale()) mese = attuale(); const y = scrollY; mostra(); scrollTo(0, y); });
 D.pronto.then(mostra);
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 window.D = D; // per le prove

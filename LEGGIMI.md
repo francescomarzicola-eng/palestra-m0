@@ -1,4 +1,4 @@
-> Qui ci sono quattro app, ognuna nella sua cartella con il suo `LEGGIMI.md`: **Codice** (`app/`), **Radar** (`radar/`), **Risparmi** (`risparmi/`) e **Base** (`base/`). `comune/` contiene i pezzi condivisi. Qui sotto c'è la prova tecnica M0.
+> Qui ci sono quattro app, ognuna nella sua cartella con il suo `LEGGIMI.md`: **Codice** (`app/`), **Radar** (`radar/`), **Risparmi** (`risparmi/`) e **Sbarra** (`base/`). `comune/` contiene i pezzi condivisi. Qui sotto c'è la prova tecnica M0.
 
 # Palestra M0: prova tecnica
 

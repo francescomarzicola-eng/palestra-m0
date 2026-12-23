@@ -1,1 +1,1 @@
-{"name":"Base","short_name":"Base","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#ff6a13","theme_color":"#ff6a13","icons":[{"src":"icona.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"Sbarra","short_name":"Sbarra","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#0b0b0c","theme_color":"#ec3a2e","icons":[{"src":"icona.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

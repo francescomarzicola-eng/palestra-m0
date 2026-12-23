@@ -1,13 +1,13 @@
 // I calcoli, separati dalla grafica. Tutti gli importi sono in centesimi interi: niente errori di arrotondamento.
 window.K = {};
 {
-K.CATEGORIE = ['Casa', 'Cibo', 'Trasporti', 'Svago', 'Shopping', 'Abbonamenti', 'Altro'];
+K.CATEGORIE = ['Casa', 'Cibo', 'Trasporti', 'Svago', 'Shopping', 'Regali', 'Salute', 'Abbonamenti', 'Altro'];
 const cent = n => Number.isSafeInteger(n) && n >= 0 && n < 1e10;
 const mese = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 K.valida = v => {
   if (v.tipo === 'spesa') return cent(v.c) && C.eGiorno(v.g) && K.CATEGORIE.includes(v.cat) && typeof v.nota === 'string' && ['Carta', 'Contanti'].includes(v.con);
   if (v.tipo === 'entrata') return cent(v.c) && C.eGiorno(v.g) && typeof v.nota === 'string' && typeof v.stipendio === 'boolean';
-  if (v.tipo === 'piano') return mese(v.mese) && cent(v.stipendio) && cent(v.risparmio) && v.cat && K.CATEGORIE.every(c => cent(v.cat[c])) && Array.isArray(v.fisse) && v.fisse.every(f => f && typeof f.nome === 'string' && cent(f.c));
+  if (v.tipo === 'piano') return mese(v.mese) && cent(v.stipendio) && cent(v.risparmio) && v.cat && K.CATEGORIE.every(c => v.cat[c] == null || cent(v.cat[c])) && Array.isArray(v.fisse) && v.fisse.every(f => f && typeof f.nome === 'string' && cent(f.c));
   if (v.tipo === 'obiettivo') return typeof v.nome === 'string' && cent(v.meta) && cent(v.ora);
   return false;
 };
@@ -28,8 +28,8 @@ K.mese = (D, m, oggi = C.giorno()) => {
   r.extra = somma(entrate.filter(e => !e.stipendio));
   r.entrato = r.stipendio + r.extra;
   r.resta = r.entrato - r.fisse - r.risparmio - r.speso;
-  r.budget = K.CATEGORIE.reduce((a, c) => a + p.cat[c], 0);
-  r.cat = K.CATEGORIE.map(c => { const l = spese.filter(s => s.cat === c); return {nome: c, speso: somma(l), budget: p.cat[c], quante: l.length}; });
+  r.budget = K.CATEGORIE.reduce((a, c) => a + (p.cat[c] || 0), 0);
+  r.cat = K.CATEGORIE.map(c => { const l = spese.filter(s => s.cat === c); return {nome: c, speso: somma(l), budget: p.cat[c] || 0, quante: l.length}; });
   r.contanti = somma(spese.filter(s => s.con === 'Contanti'));
   const giorni = new Date(...m.split('-').map(Number), 0).getDate();
   r.giorniRimasti = oggi.startsWith(m) ? giorni - Number(oggi.slice(8)) + 1 : 0;
@@ -51,10 +51,65 @@ K.consigli = (D, m, oggi) => {
   if (r.resta < 0) l.unshift([`Sei sotto di ${e(-r.resta)}`, 'Le uscite di questo mese superano le entrate.']);
   return l;
 };
+// ---------- Capire quello che scrivi ----------
+// Radici di parole per categoria. Vince la prima parola riconosciuta nella frase.
+const PAROLE = {
+  Casa: 'bollett affitt condomin luce gas acqua enel tari imu internet wifi fibra detersiv mobil ikea lampad idraulic elettricist casa',
+  Cibo: 'spesa supermerc pizz panin caff cialde colazion pranz cena bar gelat ristorant trattor sushi kebab fritt coca acqua birr lidl conad coop eurospin esselunga carrefour md aldi pane frutta verdur carne pesce latte snack mcdonald burger glovo deliveroo justeat merend cornett aperitiv',
+  Trasporti: 'benzin gasolio diesel carburant casello autostrad telepass parchegg tren autobus bus metro taxi uber aereo vol gomm batteri auto macchin moto meccanic tagliand revision multa bollo viagg',
+  Svago: 'cinema film concert discotec pub gioc videogioc steam playstation bowling museo libr uscit serata vacanz hotel stadio partit',
+  Shopping: 'amazon vestit scarp magliett felp pantalon giacca zalando shein vinted ripetitor cuffi telefon cover cavo cavett monitor tastier mouse computer elettronic',
+  Regali: 'regal compleann natal matrimon battesim fior',
+  Salute: 'farmac medic dentist visit ticket analis occhial fisioterap barbier parrucch palestr integrator creatin protein',
+  Abbonamenti: 'abboname capcut netflix spotify claude chatgpt openai google icloud disney prime dazn kena iliad vodafone lovable canva'
+};
+const liscio = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), parole = t => liscio(t).match(/[a-z]{2,}/g) || [];
+// Prima impara da come hai già catalogato le stesse parole, poi usa l'elenco.
+K.indovina = (D, nome) => {
+  const p = parole(nome), gia = D.tutte('spesa').sort((a, b) => b.m - a.m), uguale = gia.find(s => liscio(s.nota) === liscio(nome));
+  if (uguale) return uguale.cat;
+  for (const w of p) for (const [c, l] of Object.entries(PAROLE)) if (l.split(' ').some(r => r.length < 4 ? w === r : w.startsWith(r))) return c;
+  const simile = gia.find(s => s.cat !== 'Altro' && parole(s.nota).some(w => w.length > 3 && p.includes(w)));
+  return simile?.cat || 'Altro';
+};
+// "12,50 pizza", "ieri 30 benzina contanti", "13/12/2026 - 29,99€ - CapCut - Carta - nota", "stipendio 1000 al mese", "budget cibo 120"
+K.leggiRiga = (D, riga, oggi = C.giorno()) => {
+  let t = ` ${riga.trim()} `, g = oggi, noto = false;
+  const data = t.match(/(?<!\d)(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,5}))?(?![\d,.€])/);
+  if (data) {
+    const [tutto, a, b, y] = data, anno = !y || y.length === 5 || y.length === 3 ? oggi.slice(0, 4) : y.length === 2 ? `20${y}` : y, d = `${anno}-${b.padStart(2, '0')}-${a.padStart(2, '0')}`;
+    if (C.eGiorno(d)) { g = !y && d > oggi ? `${anno - 1}${d.slice(4)}` : d; t = t.replace(tutto, ' | '); noto = true; }
+  } else { const q = t.match(/\b(ieri|oggi|l'altro ieri|altroieri)\b/i); if (q) { g = C.sposta(oggi, /altro/i.test(q[1]) ? -2 : /ieri/i.test(q[1]) ? -1 : 0); t = t.replace(q[0], ' '); } }
+  const im = t.match(/€\s*(\d[\d.]*(?:,\d{1,2})?)|(\d[\d.]*(?:,\d{1,2})?)\s*(?:€|euro\b)/i) || t.match(/(?<![\w.,])(\d+(?:\.\d{3})*[.,]\d{1,2})(?![\w.,])/) || [...t.matchAll(/(?<![\w.,])(\d+(?:\.\d{3})*)(?![\w,])/g)].at(-1);
+  if (!im) return null;
+  const c = K.cent(im[1] || im[2]); if (!c) return null;
+  t = t.replace(im[0], ' | ');
+  const mensile = /\b(al mese|mensil\w*|ogni mese)\b/i.test(t), contanti = /\bcontant[ei]\b|\bcash\b/i.test(t);
+  t = t.replace(/\b(al mese|mensil[ei]|ogni mese)\b/gi, ' ').replace(/(^|[\s|-])(in |con |con la )?(contant[ei]|cash|carta|bancomat)(?=[\s|-]|$)/gi, '$1');
+  const pezzi = t.split(/\||\s[-–]\s?|\s?[-–]\s/).map(x => x.replace(/\s+/g, ' ').replace(/^[\s,.;:!-]+|[\s,;:!-]+$/g, '')).filter(Boolean), nome = (pezzi[0] || '').slice(0, 120), det = pezzi.slice(1).join(', ').slice(0, 300);
+  const cat = K.CATEGORIE.find(x => new RegExp(`^budget (per )?${x}$`, 'i').test(nome));
+  if (cat) return {genere: 'budget', cat, c, nome};
+  if (mensile) return {genere: /^stipendio/i.test(nome) ? 'stipendio' : /^(salvadanaio|risparmi)/i.test(nome) ? 'risparmio' : 'fissa', c, nome: nome || 'Spesa fissa'};
+  if (/^(incass|stipendio|tredicesima|quattordicesima|entrata|accredit|rimborso ricevuto|vendut|bonus)/i.test(nome)) return {tipo: 'entrata', c, g, nota: nome, det, stipendio: /^stipendio/i.test(nome), noto};
+  return {tipo: 'spesa', c, g, nota: nome, det, cat: K.indovina(D, nome || det), con: contanti ? 'Contanti' : 'Carta', noto};
+};
+K.leggi = (D, testo, oggi) => { const r = {buone: [], no: []}; for (const x of testo.split(/\n+/)) if (x.trim()) { const v = K.leggiRiga(D, x, oggi); v ? r.buone.push(v) : r.no.push(x.trim()); } return r; };
+// Salva tutto insieme. Se incolli una lista due volte, quello che c'è già (stesso giorno, importo e nome) non si ripete.
+K.aggiungi = (D, voci, lista, oggi = C.giorno()) => {
+  const chiave = v => `${v.tipo}|${v.g}|${v.c}|${liscio(v.nota)}`, gia = new Set(lista ? [...D.tutte('spesa'), ...D.tutte('entrata')].map(chiave) : []);
+  const nuove = voci.filter(v => v.tipo && !gia.has(chiave(v))).map(({noto, ...v}) => v), piano = voci.filter(v => v.genere), m = oggi.slice(0, 7);
+  if (piano.length) {
+    const {id, m: _, ...p} = structuredClone(K.piano(D, m));
+    for (const v of piano) { if (v.genere === 'budget') p.cat[v.cat] = v.c; else if (v.genere !== 'fissa') p[v.genere] = v.c; else { const f = p.fisse.find(f => liscio(f.nome) === liscio(v.nome)); f ? f.c = v.c : p.fisse.push({nome: v.nome, c: v.c}); } }
+    nuove.push({...p, id: `piano-${m}`, tipo: 'piano', mese: m});
+  }
+  if (nuove.length) D.mettiTutte(nuove);
+  return {messe: nuove.length - (piano.length ? 1 : 0), piano: piano.length, ripetute: voci.filter(v => v.tipo).length - nuove.filter(v => v.tipo !== 'piano').length};
+};
 K.csv = D => {
   // Un apostrofo davanti a = + - @ impedisce al foglio di calcolo di eseguire il testo come formula.
   const q = s => `"${String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""')}"`, n = c => (c / 100).toFixed(2).replace('.', ',');
   return '\ufeffData;Tipo;Importo;Categoria;Pagato con;Nota\r\n' + [...D.tutte('spesa'), ...D.tutte('entrata')].sort((a, b) => a.g < b.g ? -1 : 1)
-    .map(v => [v.g.split('-').reverse().join('/'), v.tipo === 'spesa' ? 'Spesa' : 'Entrata', n(v.c), v.cat || (v.stipendio ? 'Stipendio' : 'Altra entrata'), v.con || '', q(v.nota)].join(';')).join('\r\n');
+    .map(v => [v.g.split('-').reverse().join('/'), v.tipo === 'spesa' ? 'Spesa' : 'Entrata', n(v.c), v.cat || (v.stipendio ? 'Stipendio' : 'Altra entrata'), v.con || '', q([v.nota, v.det].filter(Boolean).join('. '))].join(';')).join('\r\n');
 };
 }

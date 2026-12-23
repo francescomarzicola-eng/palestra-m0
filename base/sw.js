@@ -1,6 +1,6 @@
 // Copia tutta l'app nel dispositivo: si apre con o senza rete. Se modifichi un file, cambia VERSIONE.
-const VERSIONE = 'base-1';
-const FILE = ['./', 'index.html', 'stile.css', 'dati.js', 'cibi.js', 'app.js', 'manifest.webmanifest', 'icona.png', 'font/archivo-latin-wdth-normal.woff2', '../comune/comune.js', '../comune/comune.css'];
+const VERSIONE = 'base-2';
+const FILE = ['./', 'index.html', 'stile.css', 'dati.js', 'scheda.js', 'app.js', 'manifest.webmanifest', 'icona.png', 'font/archivo-latin-wdth-normal.woff2', '../comune/comune.js', '../comune/comune.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, {cache: 'reload'}))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(nomi => Promise.all(nomi.filter(n => n.startsWith('base-') && n !== VERSIONE).map(n => caches.delete(n))))

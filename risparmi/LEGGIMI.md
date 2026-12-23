@@ -1,6 +1,6 @@
 # Risparmi
 
-Spese, entrate, budget e fondo. Funziona senza rete. I dati stanno solo nel dispositivo: in questa cartella non ce ne sono.
+Spese, entrate, budget e fondo. Si scrive "12,50 pizza" e la categoria la capisce da sola; una lista intera si può incollare. Funziona senza rete. I dati stanno solo nel dispositivo: in questa cartella non ce ne sono.
 
 - `conti.js`: tutti i calcoli, in centesimi interi.
 - `app.js`: le pagine. `../comune/`: memoria, copie di sicurezza e finestre, usate anche da altre app.
