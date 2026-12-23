@@ -6,20 +6,33 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['radar/raccogli.py', 'radar/fonti.json', '.github/workflows/radar.yml']
+    paths: ['radar/raccogli.py', 'radar/fonti.json', 'radar/traduci.py', 'radar/requisiti.txt', '.github/workflows/radar.yml']
 permissions:
   contents: write
 concurrency: radar
 jobs:
   edizione:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - name: Leggi le fonti
         run: |
           git fetch -q --depth 1 origin dati && git show FETCH_HEAD:notizie.json > /tmp/prima.json || true
           python3 radar/raccogli.py /tmp/notizie.json /tmp/prima.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: traduttore-1
+      # Se la traduzione non riesce, l'edizione esce lo stesso con i testi originali.
+      - name: Traduci in italiano
+        continue-on-error: true
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r radar/requisiti.txt
+          python radar/traduci.py /tmp/notizie.json /tmp/prima.json
       # Il ramo "dati" contiene sempre un solo commit con un solo file: così il repository non cresce.
       - name: Pubblica sul ramo dati
         run: |
