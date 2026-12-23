@@ -63,7 +63,7 @@ B.consiglio = (D, e, g) => {
   if (e.carico === 'giacca') { if (!a.kg) return a.l.length >= Math.min(3, e.serie) && a.l.every(x => x >= 8) ? 'Otto pulite in ogni serie: metti la giacca e riparti da 4-8.' : ''; return piena(a) && piena(b) && b.kg === a.kg ? 'Due sedute piene: aggiungi 1-2,5 kg.' : ''; }
   return e.carico === 'manubri' && piena(a) ? 'Tutte al massimo: aggiungi 1-2 kg.' : '';
 };
-B.iniziate = (D, g) => { const l = B.schede(D, g); return {tot: l.length, n: l.filter(s => B.avanti(B.seduta(D, g, s), s).n > 0).length, saltate: l.filter(s => !B.avanti(B.seduta(D, g, s), s).n)}; };
+B.iniziate = (D, g) => { const l = B.schede(D, g); const fatta = s => B.avanti(B.seduta(D, g, s), s).n > 0 || Boolean(window.Ponte?.altrove(g, s)); return {tot: l.length, n: l.filter(fatta).length, saltate: l.filter(s => !fatta(s))}; };
 B.primo = D => D.tutte('seduta').filter(s => Object.values(s.fatti).some(f => f.serie.some(x => x != null))).map(s => s.g).sort()[0];
 // Giorni di allenamento di fila senza buchi. Il riposo previsto non spezza la serie, oggi conta solo se è già iniziato.
 B.striscia = (D, oggi) => { const primo = B.primo(D); if (!primo) return 0; let n = B.iniziate(D, oggi).n ? 1 : 0; for (let g = C.sposta(oggi, -1); g >= primo; g = C.sposta(g, -1)) { const x = B.iniziate(D, g); if (!x.tot) continue; if (!x.n) break; n++; } return n; };

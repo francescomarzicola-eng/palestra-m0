@@ -38,3 +38,4 @@ h1{font-size:clamp(58px,19vw,128px);font-weight:900;font-stretch:62%;text-transf
 h1,h2,.esercizio h3{word-spacing:.09em}.gruppo summary{justify-content:space-between;padding:8px 6px 8px 0}.gruppo details{border-top:1px solid var(--filo)}.gruppo .debole{margin:10px 0 16px}
 @media(max-width:759px){.quadro:not(.stretto) .figura{max-height:min(32vh,290px)}}
 .nero{background:var(--ink);color:var(--osso);border-radius:4px;min-height:56px;font-size:19px}#incolla{font-size:16px;line-height:1.35}
+.piatto{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.piatto b{display:block;font-size:19px;font-weight:800}.piatto small{color:#4d4a44;font-weight:500}.piatto svg{flex:none}

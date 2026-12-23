@@ -23,6 +23,8 @@ const scegliGiorno = () => el('div', {class: 'giorni'}, bottone(C.icona('M15 5l-
 
 const frase = x => B.FRASI[Math.round(C.data(x) / 864e5) % B.FRASI.length];
 
+// Quando Sbarra sta nella stessa app del diario del cibo, window.Ponte racconta che cosa hai mangiato.
+const piatto = () => { const c = window.Ponte?.cibo(g); return c && [bottone([el('span', {}, el('b', {}, c.titolo), el('small', {}, c.conto)), C.icona('M9 5l7 7-7 7')], 'banda piatto', () => Ponte.apriCibo(g)), ...c.avvisi.map(t => el('p', {class: 'banda'}, t))]; };
 // ---------- Oggi ----------
 const stato = (s, sed) => { const a = B.avanti(sed, s); return a.finita ? 'Fatto' : a.n ? `${a.n} serie su ${a.tot}` : `${s.esercizi.length} esercizi`; };
 function incolla(primo) {
@@ -38,6 +40,7 @@ function paginaOggi() {
   return [el('header', {class: 'campo'}, scegliGiorno(), el('div', {class: 'quadro'}, figura(prossima?.posa || 'riposo'), el('div', {}, el('h1', {}, prossima ? prossima.nome : 'Riposo'),
       el('p', {class: 'frase'}, finito ? B.FINITO[Math.round(C.data(g) / 864e5) % B.FINITO.length] : schede.length ? frase(g) : `Riposare è in programma. Mollare no.${dopo ? ` Si riparte ${C.scrivi(dopo, {weekday: 'long'}).toLowerCase()}.` : ''}`),
       el('div', {class: 'sedute'}, schede.map(s => { const a = B.avanti(B.seduta(D, g, s), s); return bottone([el('span', {}, el('b', {}, s.momento), el('small', {}, s === prossima ? stato(s, B.seduta(D, g, s)) : `${s.nome}, ${stato(s, B.seduta(D, g, s)).toLowerCase()}`)), el('em', {}, a.finita ? 'Fatto' : a.n ? 'Riprendi' : 'Inizia')], a.finita ? 'finita' : '', () => apri(s)); }))))),
+    ...(piatto() || []),
     sett === 5 && el('p', {class: 'banda'}, 'Settimana di scarico: serie già ridotte. Non fare l\'eroe.'),
     conto?.saltate.length > 0 && el('p', {class: 'banda'}, conto.n ? `Ieri hai saltato ${conto.saltate[0].nome}. Se avevi un motivo, bene. Se avevi una scusa, no.` : 'Ieri zero. Niente recuperi doppi: oggi fai quello di oggi. Tutto.'),
     el('dl', {class: 'numeri'}, el('div', {}, el('dt', {}, 'Giorni di fila'), el('dd', {}, String(fila))), el('div', {}, el('dt', {}, 'Settimana'), el('dd', {}, `${sett}/5`)), el('div', {}, el('dt', {}, 'Allenamenti'), el('dd', {}, String(D.tutte('seduta').filter(x => Object.values(x.fatti).some(f => f.serie.some(y => y != null))).length)))),
@@ -65,7 +68,7 @@ function paginaSeduta() {
   const segna = (e, i, v) => { const f = B.seduta(D, aperta.g, s), x = f.fatti[e.nome] || {serie: []}, l = Array.from({length: e.serie}, (_, k) => x.serie[k] ?? null); l[i] = v; if (v != null && e.rec) recupero = Date.now() + e.rec * 1000; D.metti({...f, fatti: {...f.fatti, [e.nome]: {...x, serie: l}}}); };
   return [el('header', {class: 'campo'}, el('div', {class: 'giorni'}, bottone(C.icona('M15 5l-7 7 7 7'), '', chiudi, {'aria-label': 'Torna a oggi'}), el('span', {}, `${s.momento}, ${C.quale(aperta.g).toLowerCase()}`), el('b', {class: 'conta'}, `${a.n}/${a.tot}`)), el('div', {class: 'quadro stretto'}, figura(s.posa), el('h1', {}, s.nome)), el('i', {class: 'barra'}, el('i', {stile: {width: `${a.tot ? a.n / a.tot * 100 : 0}%`}}))),
     el('div', {id: 'recupero', class: 'recupero', hidden: !recupero}, el('span', {}, 'Recupero'), el('b', {}, recupero ? tempo(Math.max(0, Math.ceil((recupero - Date.now()) / 1000))) : ''), bottone('+30 s', '', () => { recupero += 3e4; }), bottone('Basta', '', () => { recupero = null; })),
-    el('div', {class: 'foglio'}, s.esercizi.map(e => {
+    el('div', {class: 'foglio'}, !a.finita && s.momento === 'Sera' && window.Ponte?.cibo(aperta.g).poco && el('p', {class: 'dritta'}, Ponte.cibo(aperta.g).poco), s.esercizi.map(e => {
       const f = sed.fatti[e.nome] || {serie: []}, prima = B.ultima(D, e.nome, aperta.g), dritta = B.consiglio(D, e, aperta.g), liv = e.nome === 'Tuck planche' && B.ciclo(D).livello, i = Array.from({length: e.serie}, (_, k) => f.serie[k] ?? null).indexOf(null), attiva = tenuta?.nome === e.nome;
       const suggerito = f.serie.filter(x => x != null).at(-1) ?? prima?.serie[Math.max(0, i)] ?? prima?.serie.at(-1) ?? (parseInt(e.quanto.match(/\d+/)?.[0]) || 1);
       const v = el('input', {inputmode: 'decimal', 'aria-label': `${e.sec ? 'Secondi' : 'Ripetizioni'} di ${e.nome}`, value: n0(suggerito, 1).replace(/\./g, '')}), piu = k => { v.value = Math.max(0, (C.numero(v.value) || 0) + k); };
@@ -94,7 +97,7 @@ function paginaScheda() {
 function paginaProgressi() {
   const nomi = [...new Set(D.tutte('seduta').flatMap(s => Object.keys(s.fatti)))].filter(x => B.storia(D, x).length).sort(), l = nomi.includes(grafico) ? grafico : nomi.includes('Tuck planche') ? 'Tuck planche' : nomi[0], st = l ? B.storia(D, l) : [], e = B.tutte(D).flatMap(s => s.esercizi).find(x => x.nome === l), unita = e?.sec ? 's' : e && minuti(e) ? 'min' : 'ripetizioni';
   const lun = B.lunedi(C.giorno()), sett = [-3, -2, -1, 0].map(k => Array.from({length: 7}, (_, i) => C.sposta(lun, k * 7 + i))), record = st.reduce((a, x) => !a || x[1] > a[1] ? x : a, null);
-  return [el('header', {class: 'campo basso'}, el('h1', {}, 'Progressi'), el('div', {class: 'mesetto'}, ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => el('span', {}, x)), sett.flat().map(x => { const {tot, n} = B.iniziate(D, x), dopo = x > C.giorno() || x < (B.primo(D) || C.giorno()); return bottone(String(Number(x.slice(8))), !tot ? 'riposo' : dopo ? 'dopo' : n === tot ? 'pieno' : n ? 'mezzo' : 'vuoto', () => { g = x; vai('oggi', true); }, {disabled: dopo, 'aria-label': `${C.quale(x)}: ${n} allenamenti su ${tot}`}); })), el('p', {class: 'frase'}, 'Pieno: tutto fatto. Mezzo: a metà. Vuoto: lo sai tu.')),
+  return [el('header', {class: 'campo basso'}, el('h1', {}, window.Ponte ? 'I numeri' : 'Progressi'), window.Ponte ? el('p', {class: 'frase'}, 'Il calendario è in Progressi, insieme al cibo.') : [el('div', {class: 'mesetto'}, ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => el('span', {}, x)), sett.flat().map(x => { const {tot, n} = B.iniziate(D, x), dopo = x > C.giorno() || x < (B.primo(D) || C.giorno()); return bottone(String(Number(x.slice(8))), !tot ? 'riposo' : dopo ? 'dopo' : n === tot ? 'pieno' : n ? 'mezzo' : 'vuoto', () => { g = x; vai('oggi', true); }, {disabled: dopo, 'aria-label': `${C.quale(x)}: ${n} allenamenti su ${tot}`}); })), el('p', {class: 'frase'}, 'Pieno: tutto fatto. Mezzo: a metà. Vuoto: lo sai tu.')]),
     el('div', {class: 'foglio'}, l ? [el('h2', {}, 'I numeri non mentono'), el('select', {id: 'quale-es', 'aria-label': 'Esercizio', onchange: ev => { grafico = ev.target.value; mostra(true); }}, nomi.map(x => el('option', {value: x, selected: x === l}, x))), el('p', {class: 'grosso'}, `Record: ${n0(record[1], 1)} ${unita}`), linea(st, unita, `Serie migliore di ${l}`)] : [el('h2', {}, 'Ancora niente'), el('p', {}, 'Qui finiscono i tuoi numeri. Prima però devi farli.')])];
 }
 function paginaRegole() {
@@ -102,7 +105,7 @@ function paginaRegole() {
   return [el('header', {class: 'campo basso'}, el('h1', {}, 'Le regole'), el('p', {class: 'frase'}, 'Dieci. Niente trattative.')), el('div', {class: 'foglio'}, el('ol', {class: 'regole'}, B.REGOLE.map(([t, x]) => el('li', {}, el('b', {}, t), el('span', {}, x)))),
     el('section', {}, el('h2', {}, 'Carichi'), el('p', {}, el('b', {}, 'Giacca zavorrata. '), 'Solo dove leggi "zav.". Otto ripetizioni pulite a corpo libero: metti la giacca e torni a 4-8. Massimo in tutte le serie per due sedute di fila: 1-2,5 kg in più.'), el('p', {}, el('b', {}, 'Manubri. '), 'Niente giacca. Massimo in tutte le serie: 1-2 kg in più. Le skill sempre senza carico. Quando tocca a te aumentare, te lo dico io durante l\'allenamento.')),
     el('section', {}, el('h2', {}, 'Dove sei con la planche'), el('p', {}, 'Scegli la variante che tieni pulita per 8-12 s.'), el('div', {class: 'livelli', role: 'group'}, B.LIVELLI.map(([t, x], i) => bottone([el('b', {}, String(i + 1)), el('span', {}, t, el('small', {}, x))], '', () => D.metti({...c, livello: i}), {'aria-pressed': String(c.livello === i)}))), el('p', {class: 'nulla'}, 'Gomiti bloccati, scapole in fuori, spalle lontane dalle orecchie, bacino in retroversione, mani ruotate verso l\'esterno.')),
-    el('section', {}, el('h2', {}, 'Il ciclo'), el('p', {}, 'Quattro settimane si spinge, la quinta si scarica. Ora sei alla:'), el('div', {class: 'scambio'}, [1, 2, 3, 4, 5].map(k => bottone(String(k), '', () => D.metti({...c, da: C.sposta(B.lunedi(C.giorno()), -7 * (k - 1))}), {'aria-pressed': String(k === sett), 'aria-label': `Settimana ${k}`})))), D.paginaCopie())];
+    el('section', {}, el('h2', {}, 'Il ciclo'), el('p', {}, 'Quattro settimane si spinge, la quinta si scarica. Ora sei alla:'), el('div', {class: 'scambio'}, [1, 2, 3, 4, 5].map(k => bottone(String(k), '', () => D.metti({...c, da: C.sposta(B.lunedi(C.giorno()), -7 * (k - 1))}), {'aria-pressed': String(k === sett), 'aria-label': `Settimana ${k}`})))), !window.Ponte && D.paginaCopie())];
 }
 function modificaScheda(s) {
   const b = s ? {...structuredClone(B.tutte(D).find(x => x.id === s.id)), v: 2} : {tipo: 'scheda', v: 2, nome: '', giorno: C.data(g).getDay(), momento: 'Sera', posa: 'trazione', esercizi: []}, lista = el('div', {class: 'righe'});
@@ -135,13 +138,14 @@ function linea(punti, unita, nome, meta, medie) {
 const PAGINE = {oggi: ['Oggi', 'M4 5h16M7 5v5M17 5v5M7 10l5 3 5-3M12 13v7', paginaOggi], scheda: ['Scheda', 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', paginaScheda], progressi: ['Progressi', 'M4 19h16M6 15l4-5 4 3 5-8', paginaProgressi], regole: ['Regole', 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3', paginaRegole]};
 function vai(p, resta) { if (p === 'oggi' && !resta) g = C.giorno(); aperta = null; pagina = p; mostra(); scrollTo(0, 0); }
 function mostra(resta) {
-  const y = scrollY; nav.hidden = Boolean(aperta);
-  nav.replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', 'aria-current': id === pagina && 'page', onclick: () => vai(id)}, C.icona(d), nome)));
+  const y = scrollY; nav.hidden = Boolean(aperta); window.Ponte?.sessione(Boolean(aperta));
+  nav.replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', 'aria-current': id === pagina && 'page', onclick: () => vai(id)}, C.icona(d), window.Ponte && id === 'progressi' ? 'Numeri' : nome)));
   const [testata, ...resto] = (aperta ? paginaSeduta : PAGINE[pagina][2])(); vista.replaceChildren(...[testata, ...(aperta ? [] : D.avvisi()), ...resto].filter(Boolean)); if (resta) scrollTo(0, y);
 }
-D.quandoCambia(() => { if (fermo) return; const id = document.activeElement?.id; mostra(true); if (id && document.activeElement === document.body) document.getElementById(id)?.focus({preventScroll: true}); });
+D.quandoCambia(() => { window.Ponte?.cambiato(); if (fermo) return; const id = document.activeElement?.id; mostra(true); if (id && document.activeElement === document.body) document.getElementById(id)?.focus({preventScroll: true}); });
 let visto = C.giorno(); document.addEventListener('visibilitychange', () => { if (!document.hidden && visto !== C.giorno()) { if (g === visto) g = C.giorno(); visto = C.giorno(); mostra(); } });
-D.pronto.then(() => mostra());
+D.pronto.then(() => { mostra(); window.Ponte?.cambiato(); });
 navigator.serviceWorker?.register('sw.js').catch(() => {});
-window.D = D; // per le prove
+window.D = D; // per le prove e per il ponte
+window.Sbarra = {vai, mostra: () => mostra(true), apri: (id, giorno) => { const s = B.schede(D, giorno).find(x => x.id === id); if (s) { pagina = 'oggi'; g = giorno; apri(s); } }};
 }
