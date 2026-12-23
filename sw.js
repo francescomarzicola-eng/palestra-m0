@@ -4,7 +4,7 @@
 // IMPORTANTE: se modifichi un file dell'app, cambia VERSIONE. Altrimenti continuerai a vedere
 // la copia vecchia. La versione nuova entra in uso dopo aver chiuso tutte le finestre dell'app.
 
-const VERSIONE = 'm0-1';
+const VERSIONE = 'm0-2';
 
 const FILE = [
   './', 'index.html', 'stile.css', 'manifest.webmanifest', 'icona.png',

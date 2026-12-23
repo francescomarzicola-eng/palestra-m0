@@ -14,6 +14,7 @@ const stato = {
   'Aperta da': installata ? 'schermata Home' : 'browser',
   Rete: '',
   Memoria: 'controllo',
+  Browser: navigator.userAgent,
 };
 function mostraStato() {
   stato.Rete = navigator.onLine ? 'il sistema dice: presente' : 'il sistema dice: assente';
@@ -178,7 +179,9 @@ elemento('copia').addEventListener('click', async () => {
 // ---------- Uso senza rete ----------
 async function preparaOffline() {
   if (!('serviceWorker' in navigator)) {
-    stato['Uso senza rete'] = 'non disponibile: serve https oppure localhost';
+    stato['Uso senza rete'] = isSecureContext
+      ? 'non disponibile: questo browser non offre i service worker (scheda privata, o pagina aperta dentro un\'altra app?)'
+      : 'non disponibile: serve https oppure localhost';
     return mostraStato();
   }
   questa.daCache = Boolean(navigator.serviceWorker.controller);
