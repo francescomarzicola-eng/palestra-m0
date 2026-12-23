@@ -1,3 +1,5 @@
+> L'app completa è nella cartella `app/`, con la sua guida `app/LEGGIMI.md`. Qui sotto c'è la prova tecnica M0.
+
 # Palestra M0: prova tecnica
 
 M0 risponde a una sola domanda: **un iPhone 16 Pro regge Python offline dentro un'app web installata?**
