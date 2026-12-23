@@ -20,15 +20,17 @@ Due tabelle separate, da non confondere. La prima **non dice nulla di certo su S
 
 ## B. Da fare sul tuo iPhone 16 Pro
 
-Versione di iOS: ________  Data: ________
+Versione di iOS: 26.7.3  Data: 23 dicembre 2026
+
+"Rapporto" = letto nel rapporto copiato dall'app. "Riferito" = visto da chi ha fatto la prova, senza rapporto.
 
 | N. | Che cosa fare | Si passa se | Esito |
 |---|---|---|---|
-| 1 | Installa dalla condivisione di Safari e apri dalla Home | "Aperta da: schermata Home" e nessuna barra di Safari | |
-| 2 | Aspetta lo Stato | "pronto, tutti i file sono copiati"; Python entro 5 s | |
-| 3 | Avvia "Python è reale?" | 3 riuscite su 3 | |
-| 4 | Modalità aereo **e Wi-Fi spento**. Chiudi l'app dal selettore, riapri. 5 volte | si apre 5 su 5 ed esegue un programma | |
-| 5 | Scrivi una riga, aspetta 1 s, chiudi dal selettore, riapri | la riga c'è | |
+| 1 | Installa dalla condivisione di Safari e apri dalla Home | "Aperta da: schermata Home" e nessuna barra di Safari | | superata (rapporto) |
+| 2 | Aspetta lo Stato | "pronto, tutti i file sono copiati"; Python entro 5 s | | superata: 1,7 s (rapporto) |
+| 3 | Avvia "Python è reale?" | 3 riuscite su 3 | | superata: 3 su 3 (rapporto) |
+| 4 | Modalità aereo **e Wi-Fi spento**. Chiudi l'app dal selettore, riapri. 5 volte | si apre 5 su 5 ed esegue un programma | | funziona (riferito); 5 riaperture non documentate |
+| 5 | Scrivi una riga, aspetta 1 s, chiudi dal selettore, riapri | la riga c'è | | funziona (riferito) |
 | 6 | Scrivi una riga e chiudi **subito** | annota quanto si è perso | |
 | 7 | Vai in un'altra app per 10 minuti, torna, esegui | funziona; annota se l'app si è ricaricata | |
 | 8 | Scrivi un programma di 15 righe con la tastiera del telefono | cursore sempre visibile, apici dritti | |
