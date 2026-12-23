@@ -1,0 +1,7 @@
+*{box-sizing:border-box}[hidden],.parte main{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;font:600 18px/1.45 system-ui,sans-serif;text-align:center}
+.diario{background:#ec3a2e;color:#0b0b0c}.risparmi{background:#07352a;color:#fff}
+main{max-width:400px;display:grid;justify-items:center;gap:14px}img{display:block}h1{font-size:52px;line-height:1;letter-spacing:-.04em;margin:0}p{margin:0}
+button,a{font:inherit;display:grid;place-items:center;min-height:52px;padding:0 24px;border-radius:12px;color:inherit}
+button{border:0;background:#0b0b0c;color:#fff;cursor:pointer;margin-top:10px}.risparmi button{background:#5df2b0;color:#07352a}
+#come{font-weight:400;font-size:16px}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
