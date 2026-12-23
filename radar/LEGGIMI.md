@@ -40,3 +40,5 @@ risposto e scrive l'edizione. Non serve installare nulla.
 ## Le foto
 
 Le foto non stanno in questo repository: l'edizione contiene solo il loro indirizzo e il telefono le prende dal sito della notizia, che quindi vede la richiesta. Si spengono in Fonti, "Mostra le foto".
+
+Logo: disegnato in `icona-scura.svg`, sul grigio delle icone di iPhone in modalità scura. Quello di prima è rimasto nella cartella: `icona.png`.

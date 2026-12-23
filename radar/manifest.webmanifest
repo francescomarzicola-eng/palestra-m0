@@ -1,1 +1,1 @@
-{"name":"Radar","short_name":"Radar","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#0f1a2b","theme_color":"#0f1a2b","icons":[{"src":"icona.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"Radar","short_name":"Radar","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#0f1a2b","theme_color":"#0f1a2b","icons":[{"src":"icona-scura.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

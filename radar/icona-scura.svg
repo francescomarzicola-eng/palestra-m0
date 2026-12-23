@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- Lo sfondo imita il grigio sfumato delle icone di iPhone in modalità scura. -->
+<defs><linearGradient id="notte" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient></defs><rect width="512" height="512" fill="url(#notte)"/>
+<path d="M256 256V78A178 178 0 0 0 78 256Z" fill="#00825a"/><path d="M256 256H434A178 178 0 0 0 256 78Z" fill="#2a50f0"/><path d="M256 256V434A178 178 0 0 0 434 256Z" fill="#ffc31c"/><path d="M256 256H78A178 178 0 0 0 256 434Z" fill="#e1352b"/>
+<circle cx="256" cy="256" r="100" fill="none" stroke="#1d1d1d" stroke-opacity=".5" stroke-width="8"/>
+<g fill="#fff" stroke="#232323" stroke-width="10"><circle cx="328" cy="164" r="30"/><circle cx="256" cy="256" r="20"/></g></svg>

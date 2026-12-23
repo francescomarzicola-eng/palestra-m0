@@ -5,3 +5,5 @@ Si incolla qualcosa e l'app dice che cos'è: link sospetto, testo codificato anc
 - `arnesi.js`: tutti i calcoli. `app.js`: le pagine. `../comune/`: piccoli aiuti condivisi.
 - Il controllo dei link guarda solo com'è scritto l'indirizzo: può dire che è strano, mai che è sicuro.
 - Se modifichi un file, anche in `../comune/`, cambia `VERSIONE` in `sw.js`.
+
+Logo: disegnato in `icona-scura.svg`, sul grigio delle icone di iPhone in modalità scura. Quello di prima è rimasto nella cartella: `icona.png`.

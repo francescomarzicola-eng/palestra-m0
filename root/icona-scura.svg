@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- L'aliante di Conway sul grigio sfumato delle icone di iPhone in modalità scura. -->
+<defs><linearGradient id="notte" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient></defs><rect width="512" height="512" fill="url(#notte)"/>
+<g fill="#2ee66b"><circle cx="256" cy="136" r="48"/><circle cx="376" cy="256" r="48"/><circle cx="136" cy="376" r="48"/><circle cx="256" cy="376" r="48"/><circle cx="376" cy="376" r="48"/></g>
+<g fill="#4fa871"><circle cx="136" cy="136" r="13"/><circle cx="376" cy="136" r="13"/><circle cx="136" cy="256" r="13"/><circle cx="256" cy="256" r="13"/></g></svg>
