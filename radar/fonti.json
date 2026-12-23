@@ -11,13 +11,13 @@
     ]},
     {"id": "tecnologia", "nome": "Tecnologia", "giorni": 3, "fonti": [
       {"nome": "HDblog", "url": "https://www.hdblog.it/feed/", "lingua": "it"},
-      {"nome": "Wired Italia", "url": "https://www.wired.it/feed/rss", "lingua": "it"},
+      {"nome": "Tom's Hardware", "url": "https://www.tomshw.it/feed", "lingua": "it"},
       {"nome": "Punto Informatico", "url": "https://www.punto-informatico.it/feed/", "lingua": "it"},
       {"nome": "DDay", "url": "https://www.dday.it/rss", "lingua": "it"},
       {"nome": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "lingua": "en"}
     ]},
     {"id": "sicurezza", "nome": "Sicurezza", "giorni": 5, "fonti": [
-      {"nome": "Securityinfo", "url": "https://www.securityinfo.it/feed/", "lingua": "it"},
+      {"nome": "Cybersecitalia", "url": "https://www.cybersecitalia.it/feed/", "lingua": "it"},
       {"nome": "Cybersecurity360", "url": "https://www.cybersecurity360.it/feed/", "lingua": "it"},
       {"nome": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "lingua": "en"},
       {"nome": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "lingua": "en"},
