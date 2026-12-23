@@ -1,4 +1,4 @@
-> L'app completa è nella cartella `app/`, con la sua guida `app/LEGGIMI.md`. Qui sotto c'è la prova tecnica M0.
+> Qui ci sono due app: **Codice** nella cartella `app/` e **Radar** nella cartella `radar/`, ognuna con il suo `LEGGIMI.md`. Qui sotto c'è la prova tecnica M0.
 
 # Palestra M0: prova tecnica
 

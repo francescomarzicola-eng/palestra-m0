@@ -12,7 +12,7 @@ function el(nome, attributi = {}, ...figli) {
 }
 
 let ed = prendi('edizione', null), salvate = prendi('salvate', []), lette = new Set(prendi('lette', [])), spente = new Set(prendi('spente', []));
-let filtro = 'tutto', avviso = '', visteFino = prendi('viste', 0);
+let soloIt = prendi('soloit', false), filtro = 'tutto', avviso = '', visteFino = prendi('viste', 0);
 
 const quando = t => {
   const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)), d = new Date(t * 1000);
@@ -67,13 +67,14 @@ function filtri() {
   $('#filtri').replaceChildren(...voci.map(([id, nome]) => el('button', {type: 'button', 'aria-pressed': String(id === filtro), onclick: () => { filtro = id; mostra(); scrollTo(0, 0); }}, nome)));
 }
 function paginaFonti() {
-  return [el('p', {}, 'Togli la spunta alle fonti che non vuoi vedere.'), ...ed.argomenti.flatMap(a => [el('h2', {}, a.nome), el('ul', {class: 'fonti'}, ...ed.fonti.filter(f => f.arg === a.id).map(f =>
+  return [el('ul', {class: 'fonti'}, el('li', {}, el('label', {}, el('input', {type: 'checkbox', checked: soloIt, onchange: ev => { soloIt = ev.target.checked; metti('soloit', soloIt); }}), 'Mostra solo notizie in italiano'))),
+    el('p', {class: 'spiega'}, 'Togli la spunta alle fonti che non vuoi vedere.'), ...ed.argomenti.flatMap(a => [el('h2', {}, a.nome), el('ul', {class: 'fonti'}, ...ed.fonti.filter(f => f.arg === a.id).map(f =>
     el('li', {}, el('label', {}, el('input', {type: 'checkbox', checked: !spente.has(f.nome), onchange: ev => { ev.target.checked ? spente.delete(f.nome) : spente.add(f.nome); metti('spente', [...spente]); }}),
-      f.nome, el('small', {}, !f.ok ? 'non ha risposto' : f.quante ? `${f.quante} notizie` : 'niente di recente')))))])];
+      f.nome, el('small', {}, !f.ok ? 'non ha risposto' : f.quante ? `${f.quante} ${f.quante === 1 ? 'notizia' : 'notizie'}` : 'niente di recente')))))])];
 }
 function mostra() {
   filtri();
-  $('#quando').textContent = ed ? `Edizione di ${quando(ed.creata)}` : '';
+  $('#quando').textContent = ed ? `Aggiornato ${quando(ed.creata)}` : '';
   const parti = [];
   if (avviso) parti.push(el('p', {class: 'avviso'}, avviso));
   else if (ed && Date.now() / 1000 - ed.creata > 36 * 3600) parti.push(el('p', {class: 'avviso'}, 'Questa edizione è vecchia: la raccolta automatica su GitHub potrebbe essersi fermata.'));
@@ -83,13 +84,13 @@ function mostra() {
   else {
     let quante = 0;
     for (const a of ed.argomenti.filter(a => filtro === 'tutto' || a.id === filtro)) {
-      const tutte = ed.notizie.filter(n => n.arg === a.id && !spente.has(n.fonte)), l = filtro === 'tutto' ? tutte.slice(0, 5) : tutte;
+      const tutte = ed.notizie.filter(n => n.arg === a.id && !spente.has(n.fonte) && !(soloIt && n.lingua !== 'it')), l = filtro === 'tutto' ? tutte.slice(0, 5) : tutte;
       if (!l.length) continue;
       quante += l.length;
       parti.push(el('section', {}, el('h2', {}, a.nome), ...l.map((n, i) => scheda(n, i === 0)),
         tutte.length > l.length && el('button', {type: 'button', onclick: () => { filtro = a.id; mostra(); scrollTo(0, 0); }}, `Altre ${tutte.length - l.length} in ${a.nome}`)));
     }
-    parti.push(quante ? el('div', {class: 'fine'}, el('h2', {}, 'Fine dell\'edizione'), el('p', {}, `Hai visto ${quante} notizie. Non c'è altro da scorrere.`))
+    parti.push(quante ? el('div', {class: 'fine'}, el('h2', {}, 'Fine dell\'edizione'), el('p', {}, `Hai visto ${quante} ${quante === 1 ? 'notizia' : 'notizie'}. Non c'è altro da scorrere.`))
       : el('p', {}, 'Nessuna notizia recente dalle fonti scelte.'));
   }
   vista.replaceChildren(...parti);
