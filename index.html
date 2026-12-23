@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Palestra M0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1f22">
+  <meta name="apple-mobile-web-app-title" content="Palestra M0">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icona.png">
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <header>
+    <h1>Palestra M0</h1>
+    <p>Prova tecnica</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Stato</h2>
+      <dl id="stato"></dl>
+    </section>
+
+    <section>
+      <h2>Editor</h2>
+      <!-- Gli attributi spengono correzioni e maiuscole automatiche di iOS, che rovinerebbero il codice. -->
+      <textarea id="codice" aria-label="Codice Python" rows="12" wrap="off"
+        spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <p id="salvato" role="status">Carico il codice salvato.</p>
+      <div class="tasti">
+        <button id="esegui" class="primo" disabled>Esegui</button>
+        <button id="rientro">Rientro (4 spazi)</button>
+      </div>
+      <pre id="uscita" role="status" aria-label="Uscita del programma">Qui appare quello che il programma scrive.</pre>
+    </section>
+
+    <section>
+      <h2>Python è reale?</h2>
+      <p>JavaScript sceglie numeri a caso, Python fa il calcolo e JavaScript lo ricontrolla per conto suo.</p>
+      <button id="prova" disabled>Avvia la prova</button>
+      <ul id="esitoProva" role="status"></ul>
+    </section>
+
+    <section>
+      <h2>Aperture e chiusure</h2>
+      <p id="riassunto"></p>
+      <ol id="aperture" reversed></ol>
+      <button id="copia">Copia il rapporto</button>
+      <p id="copiato" role="status"></p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

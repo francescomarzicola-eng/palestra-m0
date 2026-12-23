@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#ffffff, #131416);
+  --testo: light-dark(#17181a, #f1f1ef);
+  --debole: light-dark(#55585e, #a9adb4);
+  --linea: light-dark(#c9ccd1, #43474d);
+  --accento: #c81e27;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--testo);
+  font: 17px/1.5 system-ui, sans-serif;
+}
+/* env(safe-area-inset-...) lascia libero lo spazio della Dynamic Island e della barra in basso. */
+header {
+  background: #1d1f22;
+  color: #fff;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+}
+header h1, header p { margin: 0; }
+h1 { font-size: 28px; line-height: 1.15; }
+h2 { font-size: 21px; margin: 0 0 10px; }
+main { max-width: 760px; margin: auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
+section { margin-bottom: 34px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+dt { color: var(--debole); }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+textarea {
+  display: block;
+  width: 100%;
+  /* Sotto i 16px Safari ingrandisce la pagina quando tocchi il campo. */
+  font: 16px/1.5 ui-monospace, Menlo, "Liberation Mono", monospace;
+  background: var(--fondo);
+  color: var(--testo);
+  border: 2px solid var(--linea);
+  border-radius: 8px;
+  padding: 12px;
+  resize: vertical;
+}
+pre {
+  background: #1d1f22;
+  color: #f1f1ef;
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 80px;
+  font: 15px/1.5 ui-monospace, Menlo, "Liberation Mono", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+button {
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: none;
+  color: var(--testo);
+  font: 600 16px system-ui, sans-serif;
+}
+button.primo { background: var(--accento); border-color: var(--accento); color: #fff; }
+button:disabled { opacity: 0.45; }
+:focus-visible { outline: 3px solid #2f66ea; outline-offset: 2px; }
+.tasti { display: flex; flex-wrap: wrap; gap: 10px; }
+#salvato, li { color: var(--debole); font-size: 15px; }
+#salvato { margin: 6px 0 12px; }

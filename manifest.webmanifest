@@ -1,0 +1,11 @@
+{
+  "name": "Palestra M0",
+  "short_name": "Palestra M0",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1f22",
+  "theme_color": "#1d1f22",
+  "icons": [{ "src": "icona.png", "sizes": "512x512", "type": "image/png" }]
+}
