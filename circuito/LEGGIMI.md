@@ -4,7 +4,7 @@ Impara Arduino e le schede elettroniche senza comprare niente. Tutto gira nel br
 
 - **Impara**: 14 lezioni, 70 domande, ripasso a 1, 3, 7, 16 e 35 giorni.
 - **Programma**: 15 sfide e programmi tuoi, su una Arduino Uno simulata con pezzi da collegare con il dito.
-- **Schede**: una scheda verde da esplorare e otto schede vere, dal Nano alla scheda madre del PC.
+- **Schede**: un circuito stampato da esplorare e otto schede vere, dal Nano alla scheda madre del PC.
 - **Attrezzi**: colori delle resistenze, resistenza per un LED, legge di Ohm, un byte.
 
 ## File

@@ -54,7 +54,7 @@ I file sono script semplici (niente import/export) che chiamano `P.aggiungi({...
 ## Quanti esercizi per argomento
 Python: 1-2 guidato, 2-3 autonomo, 2 verifica (tipo codice, nuovi rispetto agli altri), 7-9 reverse di tipi vari
 (sempre: 2+ uscita con varianti, 1+ cambio, 1 riga, 1 errore, 1 perche, 1+ modifica o bug). Un argomento usa solo ciò che è già
-stato insegnato in esso o nei precedenti. Linux: 1-2 guidato, 2 autonomo, 2 verifica (missione), 3-4 reverse (uscita NON disponibile: usa scelta, perche).
+stato insegnato in esso o nei precedenti. Linux: 1-2 guidato, 2 autonomo, 2 verifica (missione), 3-4 reverse (uscita e cambio si provano nel terminale simulato: `mondo` dà cartelle e file di partenza).
 
 ## Controllo
 `node strumenti/controlla.mjs` prova ogni contenuto davvero. Deve finire senza errori.

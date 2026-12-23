@@ -19,9 +19,9 @@ const base = new Promise((ok, no) => {
   r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('versioni'); };
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
-base.catch(() => {});
+let aperto = null; base.then(d => { aperto = d; }, () => {}); // già aperto: si scrive subito, anche mentre la pagina si chiude
 // Una transazione riesce tutta o non cambia nulla: è la protezione dalle scritture a metà.
-const transazione = async (nomi, modo, f) => { const db = await base; return new Promise((ok, no) => {
+const transazione = async (nomi, modo, f) => { const db = aperto || await base; return new Promise((ok, no) => {
   const t = db.transaction(nomi, modo); let v; const r = f(...nomi.map(n => t.objectStore(n)));
   if (r) r.onsuccess = () => { v = r.result; };
   t.oncomplete = () => ok(v); t.onerror = t.onabort = () => no(t.error); }); };
@@ -31,8 +31,9 @@ function salvaOra() {
   clearTimeout(sveglia); sveglia = 0;
   const id = [...daScrivere]; if (!id.length) return coda;
   daScrivere.clear();
-  return coda = coda.then(() => transazione(['docs'], 'readwrite', s => { id.forEach(i => s.put(docs[i], i)); }))
+  const scritta = transazione(['docs'], 'readwrite', s => { id.forEach(i => s.put(docs[i], i)); s.transaction.commit?.(); })
     .then(() => { P.salvataggio = true; }, () => { P.salvataggio = false; id.forEach(i => daScrivere.add(i)); }).then(() => P.mostraStato?.());
+  return coda = Promise.all([coda, scritta]);
 }
 function tocca(id) { daScrivere.add(id); if (!sveglia) sveglia = setTimeout(salvaOra, 250); }
 addEventListener('pagehide', salvaOra);

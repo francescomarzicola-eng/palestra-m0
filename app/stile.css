@@ -59,4 +59,5 @@ summary{cursor:pointer;padding:11px 0;font-weight:600;min-height:44px}.ingressi,
 @media(max-width:480px){#stato{flex-direction:column;align-items:flex-end}.esito{max-width:96px}}
 .spia.attesa::before{background:var(--giallo)}.spia.no::before{background:var(--due)}
 .versione{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.versione span{flex:1}
+.blu_{color:#7aa2ff}.ver_{color:#7fd19b}.ros_{color:#ff8a8a}.nano{background:#101113;color:#e8e9ea;border-radius:10px;padding:12px;font-family:var(--mono)}.nano p{margin:0 0 8px;font-size:14px;overflow-wrap:anywhere}.nano textarea{height:min(40vh,360px);background:#1d1f22;color:#fff;border-color:#3a3d42;font:16px/1.5 var(--mono);margin:0 0 8px;white-space:pre;overflow:auto}.nano .tasto{border-color:#e8e9ea;color:#fff}.nano .comandi{margin:0}#term{max-width:100%;margin-bottom:20px}
 input.mono{font-family:var(--mono)!important}#caso h2:not(:first-child),#test{margin-top:24px}

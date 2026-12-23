@@ -1,17 +1,19 @@
 # Codice
 
-App per imparare Python capendo, non copiando. Funziona senza rete dopo la prima apertura, non usa account né servizi
+App per imparare Python e il terminale di Linux capendo, non copiando. Funziona senza rete dopo la prima apertura, non usa account né servizi
 a pagamento e non invia i tuoi dati a nessuno.
 
 Indirizzo: https://francescomarzicola-eng.github.io/palestra-m0/app/
 
 ## Che cosa c'è
-- 5 argomenti: variabili, testo e tipi, condizioni, cicli, funzioni. 84 esercizi.
+- Python, 5 argomenti: variabili, testo e tipi, condizioni, cicli, funzioni. 84 esercizi.
+- Terminale Linux, 8 argomenti: muoversi, file, testo, tubi, permessi, ricerca, processi, script. 80 esercizi, 48 sono missioni da risolvere nel terminale.
+- Un terminale libero in Laboratorio, con circa 80 comandi e un manuale in italiano (`man ls`).
 - Reverse Engineering: prevedere l'uscita, seguire l'esecuzione, spiegare il perché.
 - Debugging Detective: 6 casi. Prima l'ipotesi, poi un test che smascheri il guasto, infine la correzione.
 - Ripassi dopo 1, 3, 7, 16, 35 e 80 giorni. Laboratorio libero, archivio delle tue funzioni, diario, copie di sicurezza.
 
-Non ci sono ancora: terminale Linux, sicurezza, elettronica, reti neurali, sincronizzazione automatica.
+Non ci sono ancora: Python intermedio, reti neurali, sincronizzazione automatica. Sicurezza ed elettronica sono in Root e Circuito.
 
 ## I file
 | File | A che cosa serve |
@@ -19,6 +21,7 @@ Non ci sono ancora: terminale Linux, sicurezza, elettronica, reti neurali, sincr
 | `index.html`, `stile.css`, `font/` | struttura e aspetto |
 | `js/dati.js` | salvataggio (IndexedDB, con il vecchio nome `palestra` per non perdere i progressi), progressi, ripassi, copie di sicurezza |
 | `js/app.js` | le schermate e gli esercizi |
+| `js/terminale.js` | il computer Linux simulato: file, permessi, processi e i comandi |
 | `js/editor.js` | l'editor di codice |
 | `js/python.js`, `js/lavoratore.js` | accendono Python in un processo separato e lo fermano se non finisce |
 | `py/motore.py` | esegue i tuoi programmi, controlla le prove, registra i passi |
@@ -48,6 +51,7 @@ node strumenti/controlla.mjs
 Dopo ogni modifica cambia `VERSIONE` in `sw.js`, altrimenti l'app continua a usare la copia vecchia.
 
 ## Limiti
+- Il terminale è una simulazione: non esegue programmi veri e non ha rete. Mancano `awk`, `vim`, `ssh`, le funzioni di bash, `case`, `<<` e i processi con `&`: quando li scrivi, lo dice.
 - Python gira nel browser: niente rete, niente programmi esterni. Per quelli serve Python su Linux.
 - Un programma viene fermato se non finisce entro pochi secondi.
 - Eliminare l'app elimina i progressi. Salva una copia dal Diario.

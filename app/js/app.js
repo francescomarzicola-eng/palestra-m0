@@ -60,7 +60,7 @@ function percorsi() {
     return `<li class="${a.aperto ? '' : 'chiuso'}"><a href="#arg-${t.id}"><span class="disco ${COLORI[i % 5]} ${a.stato}"></span><span><b>${esc(t.titolo)}</b><small>${esc(t.sommario)}</small></span><span class="esito">${a.aperto ? `${STATI[a.stato]}<br>${a.fatti} di ${t.esercizi.length}` : 'Prima: ' + esc(t.richiede.map(r => arg(r)?.titolo).join(', '))}</span></a></li>`; };
   vista.innerHTML = `<h1>Percorsi</h1><p>Il passo successivo si apre quando superi una prova finale e un reverse engineering al primo colpo, senza indizi.</p>
   <section><h2>Python</h2><ul class="lista">${area('python').map(riga).join('')}</ul></section>${area('linux').length ? `<section><h2>Linux</h2><ul class="lista">${area('linux').map(riga).join('')}</ul></section>` : ''}
-  <section class="dopo"><h2>Nelle prossime tappe</h2><p>Terminale Linux, poi Python intermedio, sicurezza informatica, elettronica e reti neurali. Non sono ancora qui.</p></section>`;
+  <section class="dopo"><h2>Nelle prossime tappe</h2><p>Python intermedio e reti neurali. Non sono ancora qui. Sicurezza ed elettronica hanno un'app loro: Root e Circuito.</p></section>`;
 }
 function argomento(id) {
   const t = arg(id); if (!t) return percorsi();
@@ -82,8 +82,9 @@ function teoria(id) {
   ${t.teoria.map(b => b.t === 'titolo' ? `<h2>${testo(b.x)}</h2>` : b.t === 'codice' ? `<pre class="cod">${cod(b.x)}</pre>${b.esce ? `<pre class="esce" aria-label="Uscita">${esc(b.esce)}</pre>` : ''}` : b.t === 'nota' ? `<p class="avviso">${testo(b.x)}</p>` : `<p>${testo(b.x)}</p>`).join('')}
   <h2>Un esempio, riga per riga</h2><pre class="cod numerato">${t.esempio.codice.split('\n').map((r, i) => `<span data-r="${i + 1}">${cod(r) || ' '}</span>`).join('')}</pre>
   <ol class="passi">${t.esempio.passi.map(s => `<li><button type="button" data-r="${s.riga}"><b>Riga ${s.riga}</b> ${testo(s.x)}</button></li>`).join('')}</ol>
-  ${py ? '<button class="tasto" id="guarda" type="button">Guarda l\'esecuzione passo per passo</button><div id="film"></div>' : ''}
+  ${py ? '' : '<h2>Provali qui</h2><p>Stesse cartelle dell\'esempio. Non puoi rompere niente.</p><div id="term"></div>'}${py ? '<button class="tasto" id="guarda" type="button">Guarda l\'esecuzione passo per passo</button><div id="film"></div>' : ''}
   <button class="tasto primo" id="letto" type="button">Ho letto, passo agli esercizi</button></article>`;
+  if (!py) terminale($('#term'), new P.Terminale(structuredClone(t.esempio.mondo || {})));
   vista.onclick = async e => {
     const r = e.target.closest('.passi button')?.dataset.r;
     if (r) $$('.numerato span').forEach(s => s.classList.toggle('qui', s.dataset.r === r));
@@ -98,6 +99,8 @@ function teoria(id) {
 }
 
 // ---------- Esecuzione passo per passo ----------
+// Il risultato vero di un programma: Python lo esegue Python, le righe di Linux il terminale simulato.
+const calcola = async (t, e, src) => { if (t.area === 'python') return P.python({azione: 'esegui', src, traccia: true}); const m = new P.Terminale(structuredClone(e.mondo || {})); return {out: src.split('\n').map(r => m.esegui(r).uscita).join('')}; };
 async function film(nodo, src, ingressi = []) {
   nodo.innerHTML = '<p>Eseguo.</p>';
   let r; try { r = await P.python({azione: 'esegui', src, ingressi, traccia: true}); } catch (e) { nodo.innerHTML = guasto(e); return; }
@@ -148,7 +151,7 @@ function esercizio(id) {
   vista.innerHTML = `<a class="indietro" href="#arg-${t.id}">${esc(t.titolo)}</a>
   <div class="esercizio ${scrive || miss ? 'largo' : ''}"><div class="consegna"><p class="tipo">${TIPI[e.tipo]}, livello ${e.livello}${ripasso ? ', ripasso' : ''}</p><h1>${esc(e.titolo)}</h1><p>${testo(sost(e.chiede, v))}</p>
   ${codice && !scrive ? `<pre class="cod numerato ${e.tipo === 'riga' ? 'tocca' : ''}">${codice.split('\n').map((r, i) => e.tipo === 'riga' ? `<button type="button" data-r="${i + 1}">${P.colora(r) || ' '}</button>` : `<span data-r="${i + 1}" class="${e.cambia?.riga === i + 1 ? 'qui' : ''}">${t.area === 'python' ? P.colora(r) || ' ' : esc(r) || ' '}</span>`).join('')}</pre>` : ''}
-  ${e.cambia ? `<p>La riga ${e.cambia.riga} diventa:</p><pre class="cod">${P.colora(nuovo)}</pre>` : ''}
+  ${e.cambia ? `<p>La riga ${e.cambia.riga} diventa:</p><pre class="cod">${t.area === 'python' ? P.colora(nuovo) : esc(nuovo)}</pre>` : ''}
   ${miss ? `<ul class="segni" id="obiettivi"></ul>` : ''}</div>
   <div class="lavoro">${ind ? '<div id="caso"></div>' : ''}${scrive ? `<div id="cura" ${ind ? 'hidden' : ''}>${ind ? '<h2>3. Correggi</h2>' : ''}<div id="ed"></div><details class="ingressi"><summary>Risposte per input()</summary><label>Una per riga<textarea id="ingr" rows="2"></textarea></label></details>
     <div class="comandi"><button type="button" class="tasto" id="esegui">Esegui</button><button type="button" class="tasto primo" id="verifica">Verifica</button><button type="button" class="tasto liscio" id="passo">Passo per passo</button><button type="button" class="tasto liscio" id="ferma" hidden>Ferma</button></div></div>`
@@ -193,7 +196,7 @@ function esercizio(id) {
       else if (miss) h = `<pre class="cod">${esc(e.soluzione.join('\n'))}</pre>`;
       else if (e.scelte) h = `<p><b>${testo(e.scelte[e.giusta])}</b></p>`;
       else if (e.tipo === 'perche') h = `<p>${testo(e.modello)}</p>`;
-      else try { const r = await P.python({azione: 'esegui', src: srcFinale(), traccia: true}); h = e.tipo === 'riga' ? `<p><b>Riga ${r.righe[e.passo - 1]}</b></p>` : `<pre class="esce">${esc(r.out)}</pre>`; } catch (er) { h = guasto(er); }
+      else try { const r = await calcola(t, e, srcFinale()); h = e.tipo === 'riga' ? `<p><b>Riga ${r.righe[e.passo - 1]}</b></p>` : `<pre class="esce">${esc(r.out)}</pre>`; } catch (er) { h = guasto(er); }
       esito.innerHTML = `<div class="bene"><h2>${scrive || miss ? 'Una soluzione possibile' : 'La risposta'}</h2>${h}${(e.note || []).length ? `<ol class="passi">${e.note.map(n => `<li>${testo(n)}</li>`).join('')}</ol>` : ''}${spiega()}${passoPasso()}${avanti()}</div>`; legaVedi();
     };
   };
@@ -236,7 +239,7 @@ function esercizio(id) {
     const parti = () => {
       const t0 = new P.Terminale(JSON.parse(JSON.stringify(e.mondo)));
       const segni = () => { const f = e.obiettivi.map(o => { try { return !!o.fatto(t0); } catch { return false; } }); $('#obiettivi').innerHTML = e.obiettivi.map((o, i) => `<li class="${f[i] ? 'si' : 'no'}">${testo(o.x)}</li>`).join(''); return f.every(Boolean); };
-      term = terminale($('#term'), t0, () => { if (segni() && !S.chiuso) { segna(true); riuscito(); } });
+      term = terminale($('#term'), t0, () => { usati(Object.keys(P.manuale).filter(n => t0.storia.at(-1)?.stato === 0 && new RegExp(`(^|[|;&(]\\s*|sudo\\s+)${n}(\\s|$)`).test(t0.storia.at(-1).riga))); if (segni() && !S.chiuso) { segna(true); riuscito(); esito.scrollIntoView({block: 'nearest'}); } });
       segni();
     };
     parti();
@@ -262,8 +265,8 @@ function esercizio(id) {
         if (e.tipo === 'riga' ? !riga : !$('#risp').value.trim()) return manca('Prima fai la tua previsione.');
         if (!S.fid) return manca('Prima dimmi quanto sei sicuro: serve a scoprire le cose che credi di sapere.');
         $('#rispondi').disabled = true;
-        try { const r = await P.python({azione: 'esegui', src: srcFinale(), traccia: true});
-          if (e.tipo === 'riga') ok = r.righe[e.passo - 1] === riga; else { atteso = norma(r.out); dato = norma($('#risp').value); ok = atteso === dato; }
+        try { const r = await calcola(t, e, srcFinale());
+          if (e.tipo === 'riga') ok = r.righe[e.passo - 1] === riga; else { atteso = norma(r.out); dato = norma($('#risp').value); ok = t.area === 'linux' ? atteso.replace(/[ \t]+/g, ' ') === dato.replace(/[ \t]+/g, ' ') : atteso === dato; }
         } catch (er) { esito.innerHTML = guasto(er); return; } finally { const b = $('#rispondi'); if (b) b.disabled = false; }
       }
       segna(ok, ok ? '' : TIPI[e.tipo]);
@@ -306,7 +309,7 @@ function indaga(e, S, apri) {
     $('#provaTest').disabled = false;
   };
 }
-const ritarda = (f, ms) => { let h, a; const g = (...x) => { a = x; clearTimeout(h); h = setTimeout(() => { h = 0; f(...a); }, ms); }; addEventListener('pagehide', () => { if (h) { clearTimeout(h); h = 0; f(...a); } }); lasciando.push(() => { if (h) { clearTimeout(h); h = 0; f(...a); } }); return g; };
+const ritarda = (f, ms) => { let h, a; const g = (...x) => { a = x; clearTimeout(h); h = setTimeout(() => { h = 0; f(...a); }, ms); }; const ora = () => { if (h) { clearTimeout(h); h = 0; f(...a); } }; addEventListener('pagehide', ora, true); addEventListener('visibilitychange', () => { if (document.hidden) ora(); }, true); lasciando.push(ora); return g; }; // true: prima di dati.js, che scrive su disco negli stessi momenti
 
 // ---------- Salvare le proprie funzioni ----------
 const salvaHtml = l => l?.length ? `<div class="riquadro"><h3>Tieni quello che hai costruito</h3>${l.map((f, i) => `<p><code>${esc(f.firma)}</code> <button type="button" class="tasto" data-salva="${i}">${P.prendi('fn:' + f.nome) ? 'Aggiorna in Le mie funzioni' : 'Salva in Le mie funzioni'}</button>${(f.esterni || []).filter(n => !P.prendi('fn:' + n)).length ? `<br><small>Attenzione: usa ${f.esterni.filter(n => !P.prendi('fn:' + n)).map(esc).join(', ')}, che nasce fuori dalla funzione. Da sola non lo troverà: passalo come parametro, o salva anche quello.</small>` : ''}</p>`).join('')}</div>` : '';
@@ -317,16 +320,21 @@ function terminale(nodo, t, dopo) {
   nodo.innerHTML = `<div class="terminale"><pre class="storia" tabindex="0" aria-live="polite" aria-label="Schermo del terminale"></pre><form><label><span class="pr"></span><input aria-label="Comando" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></label></form>
   <div class="tasti" role="toolbar" aria-label="Tasti del terminale">${['Tab', 'Su', 'Giù', '/', '-', '~', '|', '>', '*', '.', '"', '$', 'Pulisci'].map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>`;
   const st = $('.storia', nodo), inp = $('input', nodo), pr = $('.pr', nodo); let pos = 0; const cron = t.storia.map(x => x.riga); pos = cron.length;
-  const scrivi = x => { st.textContent = (st.textContent + x).slice(-40000); st.scrollTop = st.scrollHeight; };
+  // I colori arrivano come nei terminali veri: codici ESC[34m prima del testo e ESC[0m dopo.
+  const scrivi = x => { let cl = ''; x.split(/\x1b\[(\d+)m/).forEach((s, i) => { if (i % 2) { cl = {34: 'blu_', 32: 'ver_', 31: 'ros_'}[s] || ''; return; } if (!s) return; const n = document.createElement(cl ? 'b' : 'span'); n.className = cl; n.textContent = s; st.append(n); }); while (st.childElementCount > 1500) st.firstChild.remove(); st.scrollTop = st.scrollHeight; };
+  const nano = ({percorso, testo: tx}) => { const box = $('.terminale', nodo), d = document.createElement('div'); d.className = 'nano'; d.innerHTML = `<p>nano: ${esc(percorso)}</p><textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Contenuto di ${esc(percorso)}"></textarea><p class="detto" role="status"></p><div class="comandi"><button type="button" class="tasto" data-o>Salva, Ctrl+O</button><button type="button" class="tasto" data-x>Esci, Ctrl+X</button></div>`;
+    const a = $('textarea', d), dico = s => { $('.detto', d).textContent = s; }; a.value = tx; let salvo = tx, avvisato = false; box.hidden = true; nodo.append(d); a.focus();
+    const salva = () => { const er = t.salva(percorso, pulisci(a.value)); if (er) return dico(`Non posso scrivere: ${er}`); salvo = a.value; dico('Salvato.'); dopo?.(); }, esci = () => { if (a.value !== salvo && !avvisato) { avvisato = true; return dico('Non hai salvato. Tocca ancora Esci per buttare le modifiche.'); } d.remove(); box.hidden = false; inp.focus({preventScroll: true}); };
+    $('[data-o]', d).onclick = salva; $('[data-x]', d).onclick = esci; a.oninput = () => { avvisato = false; dico(''); }; a.onkeydown = ev => { if (ev.ctrlKey && 'ox'.includes(ev.key.toLowerCase())) { ev.preventDefault(); ev.key.toLowerCase() === 'o' ? salva() : esci(); } }; };
   // Gli apici curvi e il trattino lungo della tastiera di iPhone non sono caratteri da terminale.
   const pulisci = s => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2014/g, '--').replace(/\u00a0/g, ' ');
   const p = () => pr.textContent = t.prompt(); p();
   $('form', nodo).onsubmit = ev => { ev.preventDefault(); const r = pulisci(inp.value), prima = t.prompt(); inp.value = '';
     let u; try { u = t.esegui(r); } catch (er) { u = {uscita: 'errore del simulatore: ' + er.message, stato: 1}; }
-    if (u.pulisci) st.textContent = ''; else scrivi(prima + ' ' + r + '\n' + (u.uscita ? u.uscita.replace(/\n?$/, '\n') : ''));
+    if (u.pulisci) st.textContent = ''; else scrivi(prima + ' ' + r + '\n' + ((u.colori ?? u.uscita) ? (u.colori ?? u.uscita).replace(/\n?$/, '\n') : '')); if (u.apri) nano(u.apri);
     if (r.trim()) cron.push(r); pos = cron.length; p(); dopo?.(); };
   const storia = d => { pos = Math.max(0, Math.min(cron.length, pos + d)); inp.value = cron[pos] || ''; };
-  const tab = () => { const o = t.completa(inp.value); if (o.length === 1) inp.value = o[0]; else if (o.length > 1) { scrivi(t.prompt() + ' ' + inp.value + '\n' + o.map(x => x.trim().split(' ').pop()).join('  ') + '\n'); let c = o[0]; for (const x of o) while (!x.startsWith(c)) c = c.slice(0, -1); if (c.length > inp.value.length) inp.value = c; } };
+  const tab = () => { const o = t.completa(inp.value); if (!o.length) return; if (o.length === 1) inp.value = o[0]; else if (o.length > 1) { scrivi(t.prompt() + ' ' + inp.value + '\n' + o.map(x => x.trim().split(' ').pop()).join('  ') + '\n'); let c = o[0]; for (const x of o) while (!x.startsWith(c)) c = c.slice(0, -1); if (c.length > inp.value.length) inp.value = c; } };
   inp.onkeydown = ev => { if (ev.key === 'ArrowUp') { ev.preventDefault(); storia(-1); } else if (ev.key === 'ArrowDown') { ev.preventDefault(); storia(1); } else if (ev.key === 'Tab' && inp.value && !ev.shiftKey) { ev.preventDefault(); tab(); } };
   const b = $('.tasti', nodo); b.onpointerdown = b.onmousedown = ev => ev.preventDefault();
   b.onclick = ev => { const k = ev.target.closest('button')?.dataset.k; if (!k) return; inp.focus({preventScroll: true});
@@ -360,7 +368,7 @@ function pagTerminale() {
   vista.innerHTML = `<div class="schede"><a href="#lab">Python</a><a href="#terminale" class="qui">Terminale</a></div><h1>Terminale libero</h1><p>Un computer finto: puoi cancellare tutto senza danni. Scrivi <code>help</code> per i comandi, <code>man ls</code> per spiegazione e origine del nome.</p><div id="term"></div><div class="comandi"><button type="button" class="tasto liscio" id="daccapo">Ripristina il computer finto</button></div>`;
   const nuovo = () => new P.Terminale({utente: 'ada', dir: '/home/ada', file: {'/home/ada/benvenuto.txt': {x: 'Questo computer esiste solo qui dentro.\nProva a esplorarlo.\n', modo: '644'}, '/home/ada/ricette/': {modo: '755'}, '/home/ada/ricette/pane.txt': {x: 'farina\nacqua\nlievito\nsale\n', modo: '644'}, '/home/ada/musica/': {modo: '755'}, '/home/ada/.nascosto': {x: 'Mi hai trovato: ls -a mostra anche i nomi che iniziano con un punto.\n', modo: '644'}}});
   let t; try { const s = P.prendi('term'); t = s ? P.Terminale.importa(s) : nuovo(); } catch { t = nuovo(); }
-  const salva = ritarda(() => P.metti('term', t.esporta()), 800);
+  const salva = () => P.metti('term', t.esporta());
   terminale($('#term'), t, salva);
   $('#daccapo').onclick = () => { P.metti('term', null); lasciando = []; pagTerminale(); };
 }

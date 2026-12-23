@@ -109,7 +109,7 @@ window.LEZIONI = [
   ['l3', 'Quali piedini della Uno sono SDA e SCL?', ['A4 e A5', '0 e 1', '9 e 10', '2 e 3'], 'Sono fra quelli analogici.', 'SDA è A4 e SCL è A5. Usandoli così perdi due ingressi analogici.'],
   ['l4', 'Una scheda SD da leggere in fretta: quale collegamento?', ['SPI', 'I²C', 'UART', 'PWM'], 'Quello con più fili e più veloce.', 'SPI arriva a milioni di bit al secondo.'],
   ['l5', 'Perché è meglio non usare i piedini 0 e 1 della Uno?', ['Sono la seriale verso il PC', 'Sono rotti', 'Danno 12 volt', 'Sono solo analogici'], 'Guarda che cosa c\'è scritto accanto: RX e TX.', 'Se li occupi puoi bloccare il caricamento del programma e disturbare il monitor.']]},
-{id: 'verdi', nome: 'Leggere una scheda verde', prova: 'pcb', testo: [
+{id: 'verdi', nome: 'Leggere un circuito stampato', prova: 'pcb', testo: [
   'Il verde è una vernice che protegge il rame, il solder mask: esiste anche blu, rosso, nero. Sotto c\'è una lastra di fibra di vetro, e sopra e sotto le piste di rame, che sono i fili.',
   'Le scritte bianche dicono che cosa c\'è: R resistenza, C condensatore, D diodo, Q transistor, U circuito integrato, L induttore, F fusibile, J o P connettore, Y o X quarzo. Il numero conta i pezzi: R12 è la dodicesima resistenza.',
   'I forellini con il bordo di rame sono le vie: portano una pista da un lato all\'altro. Per capire una scheda sconosciuta cerca prima da dove entra la corrente, poi il chip più grande, poi leggi la sua sigla e cerca il foglio tecnico.'], domande: [
