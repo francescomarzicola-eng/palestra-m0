@@ -1,0 +1,32 @@
+name: Prova traduzione
+on: {push: {branches: [prova-traduzione]}}
+permissions: {contents: read, models: read}
+jobs:
+  locale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - run: |
+          curl -s https://raw.githubusercontent.com/francescomarzicola-eng/palestra-m0/dati/notizie.json -o e.json
+          time pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          time pip install -q transformers sentencepiece sacremoses
+          cat > p.py <<'P'
+          import json,time,torch
+          from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+          ns=[n for n in json.load(open('e.json'))['notizie'] if n['lingua']=='en'][:12]
+          for nome in ('Helsinki-NLP/opus-mt-tc-big-en-it',):
+              t=time.time();tk=AutoTokenizer.from_pretrained(nome);m=AutoModelForSeq2SeqLM.from_pretrained(nome);print('carica',time.time()-t)
+              t=time.time()
+              for n in ns:
+                  for x in (n['titolo'],n['testo']):
+                      if x: print('EN',x);print('IT',tk.decode(m.generate(**tk(x,return_tensors='pt',truncation=True),num_beams=4,max_new_tokens=200)[0],skip_special_tokens=True))
+              print('tempo',time.time()-t)
+          P
+          python p.py
+  modelli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          curl -s -i -m 60 https://models.github.ai/inference/chat/completions -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/json' -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Traduci in italiano, solo la traduzione: Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords"}]}' | head -c 1500
