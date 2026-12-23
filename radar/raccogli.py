@@ -3,7 +3,9 @@
 Uso: python3 raccogli.py edizione.json [edizione_precedente.json]
 Serve solo Python, senza librerie da installare.
 """
+import gzip
 import html
+import io
 import json
 import re
 import sys
@@ -70,13 +72,19 @@ def scarica(url):
         dati = risposta.read(PESO_MASSIMO + 1)
     if len(dati) > PESO_MASSIMO:
         raise ValueError("feed troppo grande")
+    if dati[:2] == b"\x1f\x8b":  # alcuni siti rispondono compressi anche se non richiesto
+        dati = gzip.GzipFile(fileobj=io.BytesIO(dati)).read(PESO_MASSIMO)
     return dati.lstrip()
 
 
 def leggi_fonte(argomento, fonte, adesso):
     limite = adesso - timedelta(days=argomento["giorni"])
-    notizie = []
-    for titolo, link, riassunto, data in leggi_feed(scarica(fonte["url"])):
+    notizie, voci = [], leggi_feed(scarica(fonte["url"]))
+    if not voci:
+        raise ValueError("la fonte ha risposto senza notizie")
+    if all(data is None for *_, data in voci):
+        raise ValueError("date illeggibili")
+    for titolo, link, riassunto, data in voci:
         if not titolo or not re.match(r"https?://", link) or data is None or data < limite:
             continue
         # Una data nel futuro è un errore del sito: non deve restare in cima per sempre.

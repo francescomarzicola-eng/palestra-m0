@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Radar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Radar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona.png">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<header>
+  <div class="testata"><h1>Radar</h1><p id="quando" role="status"></p><button type="button" id="aggiorna">Aggiorna</button></div>
+  <nav id="filtri" aria-label="Argomenti"></nav>
+</header>
+<main id="vista"></main>
+<script src="app.js"></script>
+</body>
+</html>

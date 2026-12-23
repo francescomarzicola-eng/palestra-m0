@@ -17,7 +17,7 @@
       {"nome": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "lingua": "en"}
     ]},
     {"id": "sicurezza", "nome": "Sicurezza", "giorni": 5, "fonti": [
-      {"nome": "Red Hot Cyber", "url": "https://www.redhotcyber.com/feed/", "lingua": "it"},
+      {"nome": "Securityinfo", "url": "https://www.securityinfo.it/feed/", "lingua": "it"},
       {"nome": "Cybersecurity360", "url": "https://www.cybersecurity360.it/feed/", "lingua": "it"},
       {"nome": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "lingua": "en"},
       {"nome": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "lingua": "en"},
@@ -26,7 +26,7 @@
     {"id": "mondo", "nome": "Mondo e Italia", "giorni": 2, "fonti": [
       {"nome": "ANSA", "url": "https://www.ansa.it/sito/ansait_rss.xml", "lingua": "it"},
       {"nome": "ANSA Mondo", "url": "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "lingua": "it"},
-      {"nome": "Il Post", "url": "https://www.ilpost.it/feed/", "lingua": "it"},
+      {"nome": "Internazionale", "url": "https://www.internazionale.it/sitemaps/rss.xml", "lingua": "it"},
       {"nome": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "lingua": "en"}
     ]}
   ]
