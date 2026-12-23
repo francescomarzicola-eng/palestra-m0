@@ -32,3 +32,7 @@ risposto e scrive l'edizione. Non serve installare nulla.
 - GitHub sospende le attività pianificate se il repository resta fermo a lungo (60 giorni). L'app avvisa quando l'edizione è vecchia;
   si riattiva dalla pagina Actions del repository.
 - Se cambi un file dell'app, cambia anche `VERSIONE` in `sw.js`.
+
+## Traduzione
+
+`traduci.py` gira su GitHub dopo la raccolta e traduce titoli e riassunti inglesi con Opus-MT (Università di Helsinki), gratuito e senza chiavi. È una traduzione automatica: l'app la segna come "tradotta" e il bottone "Originale" mostra il testo inglese. Se cambi le regole, aumenta `VERSIONE` in `traduci.py`. Se la traduzione non riesce, l'edizione esce in lingua originale.
