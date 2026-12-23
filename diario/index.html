@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diario</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-title" content="Diario">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icona-192.png">
+<link rel="apple-touch-icon" href="piena.png">
+
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<div id="st"></div>
+<div id="msg"></div>
+
+<div id="v-oggi">
+<div class="dhead"><div class="wrap row dnav"><button id="prev" aria-label="Giorno precedente">‹</button><button id="qopen" class="sp dbtn" aria-label="Apri l'ordine del giorno"><h1 id="dtitle">Oggi</h1><small id="dsub"></small><span id="streak"></span></button><button id="next" aria-label="Giorno successivo">›</button></div></div>
+<header style="padding-top:6px"><div class="wrap">
+  <div class="hrow"><div class="seg"><button id="tron" aria-pressed="false">Allenamento</button><button id="troff" aria-pressed="false">Riposo</button></div><a href="#profilo" id="gear" aria-label="Profilo e impostazioni">⚙</a></div>
+  <div class="big"><b id="kc">0</b><span id="kct">/ 2100 kcal</span></div>
+  <div class="bar"><i id="kbar" style="width:0"></i></div>
+  <div class="sub"><span id="kleft"></span><span id="pt">Proteine 0 / 150 g</span></div>
+  <div class="bar p"><i id="pbar" style="width:0"></i></div>
+  <button id="b40" class="b40">Ho fame / voglio mollare</button>
+</div></header>
+<main class="wrap">
+  <div id="rows" class="rows"></div>
+  <button type="button" id="endday" class="pri" style="width:100%;min-height:54px;font-size:17px;margin-top:18px">Concludi la giornata</button>
+  <button type="button" id="rlopen" class="sec" style="width:100%;margin-top:10px">Le regole</button>
+  <div hidden><div class="grid3">
+    <button type="button" class="tile" id="trun" data-k="run"><span class="pl">+</span><b>Corsa</b><small id="trv">Da fare</small><span class="mbar"><i id="trb"></i></span></button>
+    <button type="button" class="tile" id="tcr" data-k="rope"><span class="pl">+</span><b>Corda</b><small id="tcv">Da fare</small><span class="mbar"><i id="tcb"></i></span></button>
+    <button type="button" class="tile" id="tstep" data-k="step"><span class="pl">+</span><b>Passi</b><small id="tsv">Da fare</small><span class="mbar"><i id="tsb"></i></span></button>
+  </div><button type="button" class="tile wide" id="th" data-k="hate"><span class="pl">+</span><b>Cosa hai fatto oggi che non volevi fare?</b><small id="thv">Da fare</small></button><div class="grid4" id="tiles"></div><div id="sups"></div></div>
+</main>
+</div>
+
+<div id="v-progressi" hidden>
+<header><div class="wrap"><h1 style="font-size:32px">Progressi</h1><p class="note" style="color:#a9abb0;margin:6px 0 0">Cibo, allenamento, peso e foto</p></div></header>
+<main class="wrap">
+  <section id="calsec"><div class="row"><button id="clp" aria-label="Mese precedente">‹</button><h2 class="sp" id="clt" style="text-align:center;margin:0;font-size:19px"></h2><button id="cln" aria-label="Mese successivo">›</button></div>
+    <div class="cal" id="cal"></div><p class="note cleg"><i class="g"></i>Tutto fatto <i class="y"></i>A metà <i class="r"></i>Niente</p><p class="note cleg"><i class="n"></i>Tondo: diario <u></u>Quadrato: allenamento</p><p class="note" style="margin:0">Tocca un giorno per vedere cosa hai fatto e cosa no.</p></section>
+  <section id="week"><div class="row"><button id="wkp" aria-label="Settimana precedente">‹</button><h2 class="sp" id="wkt" style="text-align:center;margin:0;font-size:19px"></h2><button id="wkn" aria-label="Settimana successiva">›</button></div>
+    <p id="wkv" class="verdict"></p><div class="stats" id="wks"></div><p id="wkc" class="cfr"></p><details class="psec" style="margin-top:12px"><summary>Kcal giorno per giorno</summary><div id="wkd"></div></details></section>
+  <details class="psec"><summary>Totale dall'inizio</summary><div class="stats" id="pstats"></div></details>
+  <section><h2>Peso</h2><div class="chart"><svg id="wchart" height="200"></svg></div></section>
+  <section id="cmpsec" hidden><h2>Prima e ora</h2><div class="cmp" id="cmp"></div></section>
+  <section><div class="row"><h2 class="sp">Foto del lunedì</h2><button class="pri" id="newchk">+ Nuovo</button></div>
+    <form id="chkf" class="chk" hidden style="margin-top:12px">
+      <div class="f"><label>Data<input type="date" id="cdate"></label><label>Peso kg<input id="cw" inputmode="decimal"></label></div>
+      <p class="note">Foto ogni lunedì, a digiuno, stessa luce.</p>
+      <div class="f" id="cmeas" hidden></div>
+      <div class="pics" id="cpics"></div>
+      <div class="row" style="margin-top:12px"><button type="button" id="cancel">Annulla</button><span class="sp"></span><button class="pri" type="submit">Salva check</button></div>
+    </form>
+    <div id="chks" style="margin-top:12px"></div>
+  </section>
+</main>
+</div>
+
+<div id="v-piano" hidden>
+<header><div class="wrap"><a href="#oggi" class="back">‹ Oggi</a><h1 style="font-size:32px">Piano di oggi</h1><p class="note" style="color:#a9abb0;margin:6px 0 0">Un esempio: le quantità regolale sui tuoi obiettivi</p>
+<div class="days" id="pldays" hidden></div></div></header>
+<main class="wrap"><p id="plmode" class="note"></p><div id="plan"></div>
+</main>
+</div>
+
+<div id="v-profilo" hidden>
+<header><div class="wrap"><a href="#oggi" class="back">‹ Oggi</a><h1 style="font-size:32px">Profilo</h1><p class="note" style="color:#a9abb0;margin:6px 0 0">Obiettivi, specchio, barattolo, trasferta e backup</p></div></header>
+<main class="wrap">
+  <form id="pf">
+    <section><div class="f">
+      <input id="ph" type="hidden"><input id="pa" type="hidden">
+      <label>Peso obiettivo kg<input id="pg" inputmode="decimal"></label>
+      <label>Kcal giorno di riposo (default)<input id="pk" inputmode="numeric"></label>
+      <label>Kcal giorno di allenamento<input id="pko" inputmode="numeric"></label>
+      <label>Proteine g al giorno<input id="pp" inputmode="numeric"></label>
+    </div></section>
+    
+    <button class="pri" type="submit">Salva profilo</button>
+  </form>
+  <details class="psec"><summary>Lo specchio</summary><p class="note" style="margin:0 0 10px">3 verità scomode su di te e 3 obiettivi. Ogni lunedì te le ritrovi in faccia.</p>
+  <div class="mir"><b>Verità scomode</b><input data-mv="0" placeholder="es. Sono grasso e lo so"><input data-mv="1" placeholder="es. Mollo quando diventa dura"><input data-mv="2" placeholder="es. Mangio per noia"><b>Obiettivi</b><input data-mo="0" placeholder="es. 70 kg"><input data-mo="1" placeholder="es. Tuck planche 15 s"><input data-mo="2" placeholder="es. Addominali visibili"></div><p id="mirs" class="note" style="color:var(--ok);min-height:1.4em"></p></details>
+  <details class="psec"><summary>Il barattolo</summary><p class="note" style="margin:0 0 10px">Le tue vittorie: la prima trazione, un record, una settimana perfetta. Quando sei a terra, aprilo.</p>
+  <div class="prow" style="grid-template-columns:minmax(0,1fr) auto"><input id="jarin" placeholder="es. Prima tuck planche da 10 s"><button type="button" id="jaradd" class="pri">Aggiungi</button></div><div id="jarl" class="jarl"></div></details>
+  <details class="psec"><summary>Trasferta e note sulla scheda</summary><p class="note">La scheda giorno per giorno è in Allenamento, alla voce Scheda, e lì la puoi modificare.</p><p class="note"><b>Ponte 100:</b> sempre 100 ripetizioni totali, pausa di 1 s in alto. Prima 4 × 25 a corpo libero, poi 5 × 20 con un manubrio da 10 kg sulle anche, poi aggiungi 2,5-5 kg. "Metà carico" vuol dire metà del peso che usi nei giorni pieni.</p><p class="note"><b>Come iniziare la mattina:</b> settimane 1-2 solo polsi, handstand e stretching (circa 20'). Dalla 3ª aggiungi corda e ponte 100 a corpo libero, dalla 5ª le gambe. Se la sera calano le prestazioni, taglia la mattina, non la sera.</p><p style="margin:12px 0 0"><b>Trasferta</b>, senza sbarra, parallele né pesi</p><table class="sk"><tr><td>Polsi</td><td>5'</td></tr><tr><td>Handstand al muro (o pike hold)</td><td>3 × 30-45 s</td></tr><tr><td>Squat bulgaro su una sedia</td><td>4 × 10-15 per gamba</td></tr><tr><td>Stacco rumeno a una gamba, senza peso</td><td>3 × 12 per gamba</td></tr><tr><td>Ponte glutei a una gamba</td><td>3 × 15 per gamba</td></tr><tr><td>Pike push-up</td><td>3 × 8-12</td></tr><tr><td>Corda o corsa sul posto</td><td>10'</td></tr><tr><td>Stretching</td><td>10'</td></tr><tr><td colspan="2" style="padding-top:12px"><b>Al posto dell'appeso:</b> zaino carico (o due bottiglie d'acqua piene) tenuto in mano, 3 × 45-60 s. Se trovi un parco con una sbarra, appenditi lì.</td></tr></table></details>
+  <details class="psec"><summary>Backup</summary><p class="note">I dati stanno solo su questo dispositivo. Scarica ogni tanto una copia (pasti, peso, preferiti, allenamenti, foto) e tienila da parte.</p><div class="row2"><button id="bk">Scarica backup</button><button type="button" id="rip" class="sec">Rimetti una copia</button><input type="file" id="ripf" accept=".json,application/json" hidden><button id="bkc">Copia dati</button></div><p id="bkm" class="note"></p></details>
+</main>
+</div>
+
+<div id="v-allenamento" hidden><div id="sbarra"></div></div>
+
+<nav class="tabs"><a href="#oggi" data-t="oggi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21M17 21V3c-2 1.5-3 4-3 8h3"/></svg>Cibo</a><a href="#allenamento" data-t="allenamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/></svg>Allenamento</a><a href="#progressi" data-t="progressi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 4 3 5-8"/></svg>Progressi</a></nav>
+<div id="qm" role="dialog" aria-modal="true" aria-labelledby="qday"><div id="quote"><small id="qday"></small><p id="qtxt"></p><div style="margin-top:16px;border-top:1px solid #333;padding-top:12px"><small>Consiglio del giorno</small><p id="qtip" style="font:500 16px/1.4 Inter,sans-serif;margin:6px 0 0;color:#e8e8ea"></p></div><div id="qy" hidden style="margin-top:18px;border-top:1px solid #333;padding-top:14px"><small>Il conto di ieri</small><p id="qyt" style="font:600 17px/1.35 Inter,sans-serif;margin:6px 0 0"></p><ul id="qyl" style="color:#f2f0ea;margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.4"></ul></div><div id="qmon" hidden style="margin-top:16px;background:var(--acc);border-radius:14px;padding:14px"><b style="display:block;font:700 22px/1.1 Oswald,sans-serif;color:#fff">Lunedì: foto. Adesso.</b><span style="display:block;margin-top:4px;font-size:14px;color:#fff">4 pose, a digiuno, prima di colazione. Lo specchio non mente, tu sì.</span><button type="button" id="qph" style="margin-top:10px;width:100%;background:#000;color:#fff">Vai alle foto</button></div><button id="qclose" class="pri">Ricevuto. Al lavoro.</button></div></div>
+<div id="wm" class="mod" role="dialog" aria-modal="true" aria-labelledby="wmt"><div class="box"><small>Prima di tutto</small><p id="wmt">Bevi un bicchiere d'acqua. Adesso, non dopo.</p><button id="wmc" class="pri">Bevuto</button></div></div>
+<div id="mm" class="mod" role="dialog" aria-modal="true" aria-labelledby="mmt"><div class="sheet"><div class="shead"><h2 id="mmt"></h2><button id="mmx" aria-label="Chiudi">×</button></div><div id="meals" class="sbody"></div><div class="sfoot row2" style="margin:0"><button id="mmok" class="pri ok2">Ok, segnato</button><button id="mmn" class="sec">Prossimo</button></div></div></div></div>
+<div id="yd" class="mod" role="dialog" aria-modal="true" aria-labelledby="ydt"><div class="box" style="border-color:var(--acc)"><small style="color:var(--acc)">Il conto di ieri</small><p id="ydt"></p><ul id="ydl" style="color:#f2f0ea;margin:12px 0 0;padding-left:20px"></ul><button id="ydc" style="background:var(--acc)">Capito. Oggi non succede.</button></div></div>
+<div id="m40" class="mod" role="dialog" aria-modal="true" aria-labelledby="m40t"><div class="box" style="border-color:var(--acc)"><small style="color:var(--acc)">Regola del 40%</small><p id="m40t">Sei al 40%. Il resto è nella testa.</p><div id="m40c" class="cdown">15:00</div><div id="m40s" style="color:#c9c7c0;font-size:15px;line-height:1.45">Bevi un bicchiere d'acqua. Aspetta 15 minuti. Il cervello ti sta mentendo per farti ingrassare.</div><button id="m40j" class="sec">Apri il barattolo</button><button id="m40x" style="background:var(--acc)">Resisto</button></div></div>
+<div id="mir" class="mod" role="dialog" aria-modal="true" aria-labelledby="mirt"><div class="box" style="border-color:#f2f0ea"><small style="color:#f2f0ea">Lo specchio · lunedì</small><p id="mirt">Sono ancora vere?</p><div id="mirl" class="mirl"></div><button id="mirx" style="background:var(--acc)">Le cambio io. Non loro me.</button></div></div>
+<div id="ms" class="mod" role="dialog" aria-modal="true" aria-labelledby="mst"><div class="sheet short"><div class="shead"><h2 id="mst"></h2><button id="msx" class="mmx" aria-label="Chiudi">×</button></div><div class="sbody" id="msb">
+  <div data-k="am"><p id="amsub" class="note" style="margin:0 0 6px"></p><div id="amcl" class="amcl"></div><label class="note" style="display:block;margin-top:12px">Note: cosa hai cambiato o fatto in più<textarea id="amnote" rows="2" placeholder="es. handstand solo al muro, aggiunto 50 piegamenti"></textarea></label><button type="button" id="amclr" class="sec" style="width:100%;margin-top:10px">Non l'ho fatto</button></div>
+  <div data-k="hate"><textarea id="hate" rows="2" placeholder="Una cosa. Scomoda. Fatta lo stesso."></textarea><p id="hatei" class="note" style="margin:6px 0 0"></p></div>
+    <div class="mv" data-k="run"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="M9 21l3-6 3 2v4M6 12l3-3 4 1 2 3h3M13 10l-2 5"/></svg></span><div class="sp"><b>Corsa</b><div class="f" style="grid-template-columns:1fr 1fr"><label>Km<input id="f-rk" inputmode="decimal" placeholder="es. 5"></label><label>Minuti<input id="f-rm" inputmode="numeric" pattern="[0-9]*" placeholder="es. 30"></label></div><p id="rinfo" class="note" style="margin:6px 0 0"></p></div></div>
+    <div class="mv" data-k="rope"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v6M19 4v6M5 10c0 8 14 8 14 0"/></svg></span><div class="sp"><b>Corda</b><div class="f" style="grid-template-columns:1fr"><label>Minuti di corda<input id="f-cr" inputmode="numeric" pattern="[0-9]*" placeholder="es. 15"></label><label>Salti (dalla Smart Band, sezione corda)<input id="f-crj" inputmode="numeric" pattern="[0-9]*" placeholder="es. 1500"></label></div><p id="crinfo" class="note" style="margin:6px 0 0;color:var(--acc);font-weight:600" hidden></p></div></div>
+    <div class="mvk" data-k="mvx"><div class="amb" style="grid-template-columns:1fr;margin-top:8px"><button type="button" id="mvn" aria-pressed="false">Saltato: oggi non mi sono mosso</button></div><p id="mvv" class="note" style="color:var(--acc);font-weight:600;margin:6px 0 0" hidden></p>    <p id="calinfo" class="note" hidden></p></div>
+    <div class="mv" data-k="step"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="8" rx="3" ry="5"/><ellipse cx="16" cy="13" rx="3" ry="5"/><rect x="6" y="14" width="4" height="3" rx="1.5"/><rect x="14" y="19" width="4" height="3" rx="1.5"/></svg></span><div class="sp"><b>Passi</b> <span class="note">dalla Smart Band</span><div class="f"><label>Passi di oggi<input id="f-st" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="Scrivi i passi"></label></div><div class="bar" style="background:#2a2d32;margin-top:10px"><i id="stbar" style="width:0;background:var(--acc)"></i></div><p id="stinfo" class="note" style="margin:6px 0 0"></p></div></div>
+</div><div class="sfoot"><button id="msok" class="pri">Fatto</button></div></div></div>
+<div id="jarm" class="mod" role="dialog" aria-modal="true" aria-labelledby="jart"><div class="sheet short"><div class="shead"><h2 id="jart">Il barattolo</h2><button id="jarx" class="mmx" aria-label="Chiudi">×</button></div><div class="sbody"><p class="note" style="margin-top:14px">Quello che hai già fatto. Non sei quello che pensi quando vuoi mollare.</p><div id="jarl2" class="jarl"></div></div><div class="sfoot"><button id="jarok" class="pri">Torno al lavoro</button></div></div></div>
+<div id="tm" class="mod" role="dialog" aria-modal="true" aria-labelledby="tmt"><div class="box" style="border-color:var(--acc)"><small style="color:var(--acc)">Allenamento del mattino</small><p id="tmt"></p><div class="amb" style="margin-top:16px"><button type="button" id="tmA" style="background:var(--acc);color:#fff">Vado adesso</button><button type="button" id="tmx">Dopo</button></div></div></div>
+<div id="drm" class="mod" role="dialog" aria-modal="true" aria-labelledby="drt"><div class="sheet short"><div class="shead"><h2 id="drt"></h2><button id="drx" class="mmx" aria-label="Chiudi">×</button></div><div class="sbody"><p id="drv" class="verdict" style="margin-top:14px"></p><ul id="drl" class="drl"></ul><label class="note" style="display:block;margin-top:14px">Note della giornata, motivo se hai saltato qualcosa<textarea id="drn" rows="3" placeholder="es. giornata lunga, ho saltato la corsa"></textarea></label></div><div class="sfoot row2" style="margin:0"><button id="drcp" class="sec">Copia testo</button><button id="drok" class="pri">Chiudi</button></div></div></div>
+<div id="ds" class="mod" role="dialog" aria-modal="true" aria-labelledby="dst"><div class="sheet short"><div class="shead"><h2 id="dst"></h2><button id="dsx" class="mmx" aria-label="Chiudi">×</button></div><div class="sbody" id="dsb" style="padding-top:12px"><div data-p="am"><section id="amsec"><div class="amt" id="amt"><small id="amv">Cosa hai fatto stamattina? Scegli.</small><button type="button" id="amS" class="pri" style="width:100%;min-height:52px" hidden></button><div class="amb"><button type="button" id="amA">A<small>Gambe</small></button><button type="button" id="amB">B<small>Corda + stretching</small></button><button type="button" id="amT">Trasferta<small>Senza sbarra né pesi</small></button><button type="button" id="amn">Saltato</button></div></div></section></div><div data-p="hg"><section id="hgsec"><div id="hgt"><small id="hgv">Tutti i giorni. Tendini forti, presa forte.</small><div class="wrow" style="margin-top:10px;width:100%"><input id="f-hg" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="Secondi totali di oggi"><button type="button" id="hgok" class="pri">Ok</button></div><label class="hgx"><input type="checkbox" id="hgx"> In trasferta, senza sbarra: presa con lo zaino</label></div></section></div><div data-p="w"><div class="f" style="grid-template-columns:1fr"><label>Kg (a digiuno, al mattino)<span class="wrow"><input id="wday" inputmode="decimal" enterkeyhint="done" placeholder="es. 70,0"><button type="button" id="wok" class="pri">Ok</button></span></label></div></div></div><div class="sfoot"><button id="dsok" class="pri">Ok</button></div></div></div>
+<div id="rlm" class="mod" role="dialog" aria-modal="true" aria-label="Le regole"><div class="sheet short"><div class="shead"><h2>Le regole</h2><button id="rlx" class="mmx" aria-label="Chiudi">×</button></div><div class="sbody" style="padding-top:12px"><section class="rules"><h2>Le regole. Niente trattative.</h2><ol>
+<li><b>Fame? Aspetta 15 minuti.</b> Il cervello ti mente per farti ingrassare. Bevi un bicchiere d'acqua e torna a fare quello che facevi.</li>
+<li><b>Proteine a ogni pasto.</b> Sazi più a lungo e la forza resta.</li>
+<li><b>Prima la verdura.</b> Riempi il piatto e lo stomaco, non le kcal.</li>
+<li><b>Mangia seduto e lento.</b> Niente telefono. 20 minuti a pasto.</li>
+<li><b>Burro d'arachidi:</b> solo quando ti alleni, un cucchiaino raso. Non un cucchiaio.</li>
+<li><b>Pane:</b> solo pan bauletto ai semi, massimo 2 fette.</li>
+<li><b>Frutta:</b> 2 al giorno. È il tuo dolce.</li>
+<li><b>Olio pesato.</b> Un giro "a occhio" sono 100 kcal che non vedi.</li>
+<li><b>In casa niente schifezze.</b> Quello che non compri non lo mangi.</li>
+<li><b>Sgarrato? Segnalo e riparti.</b> Un pasto non rovina niente, mollare sì.</li>
+</ol></section><button type="button" id="rlplan" class="sec" style="width:100%;margin-top:14px">Vedi tutto il piano di oggi</button></div><div class="sfoot"><button id="rlok" class="pri">Ricevuto</button></div></div></div>
+<div id="an" role="status"><span id="ant"></span><button type="button" id="anb">Annulla</button></div>
+<div id="viewer"><img alt="Foto"><button id="vclose">Chiudi</button></div>
+
+<script src="locale.js"></script>
+<script src="parte-1.js"></script>
+<template id="sbarra-pezzi"><style>*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+.pezzo{margin:0;background:var(--fondo);color:var(--testo);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--fuoco,currentColor);outline-offset:2px}
+button{font:inherit;font-weight:600;color:inherit;background:none;border:0;min-height:44px;padding:6px 10px;cursor:pointer}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button svg{width:24px;height:24px;display:block}
+input,select,textarea{font:inherit;font-size:17px;color:inherit;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--bordo);border-radius:var(--angolo);background:var(--campo);appearance:none;margin:0}
+input[type=checkbox]{appearance:auto;width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--forte)}
+input[type=date]{text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
+label{display:grid;gap:5px;font-size:15px;font-weight:600}
+.forte{background:var(--forte);color:var(--suforte);border-radius:var(--angolo);padding:12px 20px;min-height:50px}
+.debole{border:1.5px solid var(--bordo);border-radius:var(--angolo);padding:12px 18px;min-height:50px}
+.fila{display:flex;flex-wrap:wrap;gap:10px}.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small{display:block;font-size:14px;font-weight:400;color:var(--tenue)}
+.elenco{list-style:none;margin:0;padding:0}.elenco li{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--filo);padding:8px 0;min-height:52px}
+.copie{display:grid;gap:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid;border-width:0 2.2px 2.2px 0;transform:rotate(45deg);margin:-4px 0 0 10px}[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.allarme{background:#b3261e;color:#fff;padding:12px 16px;font-weight:600}
+.promemoria{background:var(--fascia);color:var(--sufascia);padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}.promemoria button{text-decoration:underline;white-space:nowrap}
+.avvisino{position:fixed;z-index:9;left:50%;translate:-50%;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);background:var(--testo);color:var(--fondo);border-radius:var(--angolo);padding:4px 16px;min-height:48px;font-weight:600}.avvisino button{text-decoration:underline}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);background:var(--fondo);color:var(--testo);border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000a}.testa{position:sticky;top:0;z-index:2;background:var(--fondo);display:flex;align-items:center;justify-content:space-between;padding:14px 8px 6px 20px}.testa h2{font-size:24px}.corpo{padding:8px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}}
+#nav{position:fixed;z-index:3;inset:auto 0 0;display:flex;justify-content:center;background:var(--fondo);border-top:1px solid var(--filo);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;max-width:170px;min-height:62px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--tenue)}#nav [aria-current]{color:var(--testo)}
+:host{color-scheme:dark;--rosso:#ec3a2e;--ink:#0b0b0c;--osso:#f6f1e7;--fondo:#0b0b0c;--testo:#f6f1e7;--tenue:#aaa59b;--filo:#2c2b2d;--bordo:#77736b;--campo:#19191b;--forte:#ec3a2e;--suforte:#0b0b0c;--fascia:var(--osso);--sufascia:#0b0b0c;--angolo:4px;--segno:#ff6a5c}
+.pezzo{font:17px/1.45 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.campo{background:var(--rosso);color:var(--ink);padding:calc(6px + env(safe-area-inset-top)) max(16px,calc(50vw - 520px)) 20px}
+h1{font-size:clamp(58px,19vw,128px);font-weight:900;font-stretch:62%;text-transform:uppercase;letter-spacing:-.02em;line-height:.84;text-wrap:balance;overflow-wrap:break-word}h2{font-size:38px;font-weight:900;font-stretch:62%;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}h3{font-size:19px;font-weight:700;line-height:1.25}
+.giorni{display:flex;align-items:center;justify-content:space-between;margin:0 -8px;font-weight:600}.giorni button:disabled{opacity:.3}.conta{padding:0 10px}
+.quadro{display:grid;gap:14px}.quadro p{font-size:18px;margin:8px 0 14px;max-width:44ch}
+.figura{display:block;width:100%;max-width:430px;max-height:min(42vh,400px);margin:auto;overflow:visible}.ombra{fill:#0000002e;stroke:none}.terra{stroke:var(--ink);stroke-width:4}.attrezzo{stroke:var(--ink);stroke-width:8}.maglia{stroke:var(--osso)}.calzoni{stroke:var(--ink)}.pelle{stroke:#ffb9a8}.testa-f{fill:#ffb9a8;stroke:var(--rosso);stroke-width:4}
+.stretto{grid-template-columns:120px 1fr;align-items:center}.stretto h1{font-size:clamp(40px,12vw,64px)}
+.colonne{display:grid;gap:34px;padding:26px max(16px,calc(50vw - 520px))}.colonne section,.foglio>section{display:grid;gap:10px;align-content:start}
+.foglio{display:grid;gap:22px;padding:24px max(16px,calc(50vw - 340px))}.nulla{color:var(--tenue)}
+.spunta{display:flex;align-items:center;gap:14px;font-size:17px;font-weight:500;flex:1;min-height:44px;cursor:pointer;overflow-wrap:anywhere}.fatta{color:var(--tenue);text-decoration:line-through}.tardi{color:var(--segno);font-weight:600}
+.conbottone{display:flex;gap:8px;align-items:center}.conbottone .debole{flex:1;text-align:left}.via{color:var(--tenue);flex:none}
+.inriga{display:flex;flex-wrap:wrap;gap:8px}.inriga input{flex:1 1 150px}.inriga #nuova-cosa{flex-basis:100%}
+.misure{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.misure label{align-content:end}
+[aria-invalid=true]{border-color:#d3261b;border-width:2px}
+.barra{display:block;height:10px;border-radius:4px;background:var(--filo);overflow:hidden;margin:6px 0 2px}.barra i{display:block;height:100%;background:var(--segno)}.campo .barra{background:#0000002e}.campo .barra i{background:var(--ink)}.campo small{color:inherit}
+.scambio{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-top:14px}.scambio button{flex:1}.scambio [aria-pressed=true]{background:var(--ink);color:#fff}
+.recupero{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;background:var(--osso);color:var(--ink);padding:calc(6px + env(safe-area-inset-top)) 16px 6px;justify-content:center}.recupero b{font-size:32px;font-weight:900;min-width:90px;text-align:center}
+.esercizio{display:grid;gap:8px;border-top:1px solid var(--filo);padding-top:20px}.esercizio:first-child{border:0;padding:0}.esercizio h3{font-size:34px;font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.95}.completo h3{color:var(--tenue)}.dose{font-weight:600}.tecnica{font-size:16px;color:var(--tenue)}.prima{font-size:16px}
+.serie{display:flex;flex-wrap:wrap;gap:8px}.serie>*{min-width:46px;height:46px;display:grid;place-items:center;border-radius:10px;border:1.5px dashed var(--bordo);color:var(--tenue);padding:0 8px}.serie .ok{background:var(--rosso);color:var(--ink);border:0;font-weight:800;font-size:19px}.serie .ora{border:2.5px solid var(--testo);color:var(--testo);font-weight:700}
+.comandi{display:grid;grid-template-columns:52px minmax(60px,1fr) 52px minmax(96px,1.4fr);gap:8px}.comandi input{text-align:center;font-size:24px;font-weight:800;padding:4px}.tondo{border:1.5px solid var(--bordo);border-radius:10px;font-size:24px;min-width:48px;display:grid;place-items:center;padding:4px}
+.carico{grid-template-columns:auto 90px;align-items:center;justify-content:start;gap:12px;font-weight:500}.tenendo{background:var(--osso);color:var(--ink);font-weight:800;font-size:20px}
+.modulo,.righe{display:grid;gap:14px}fieldset{border:0;border-top:1px solid var(--filo);margin:0;padding:14px 0 0;display:grid;gap:10px}.testata{display:flex;align-items:center;gap:8px}.testata h2,.testata input{flex:1}.testata button{flex:none}.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tre label{font-size:14px;align-content:end}.togli{color:#ff9c90}
+.voce{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 0;overflow-wrap:anywhere}.elenco li:has(.voce){padding:0}.esito{font-size:20px;font-weight:700}.due{align-items:end}
+.linea{display:block;width:100%;touch-action:pan-y}.linea text{font-size:12px;fill:var(--tenue);stroke:none}.tratto{stroke:var(--segno);stroke-width:2.5}.griglia-l{stroke:var(--filo);stroke-width:1}.meta{stroke:var(--testo);stroke-width:1.5;stroke-dasharray:4 4}.pesata{fill:var(--bordo);stroke:none}.segno{fill:var(--segno);stroke:var(--fondo);stroke-width:2}.asta{stroke:var(--bordo);stroke-width:1}.letto{font-weight:600}
+@media(min-width:760px){.quadro:not(.stretto){grid-template-columns:1fr 1fr;align-items:center;gap:40px}.colonne{grid-template-columns:1fr 1fr;gap:44px 60px}}
+.quadro .frase,.frase{font-size:20px;font-weight:700;line-height:1.25;margin:10px 0 14px;max-width:30ch}
+.sedute{display:grid;gap:8px}.sedute button{background:var(--ink);color:var(--osso);border-radius:4px;min-height:68px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.sedute b{font-size:19px;display:block}.sedute small{color:#cfc9bd}.sedute em{font-style:normal;font-weight:900;font-stretch:62%;font-size:28px;text-transform:uppercase}.sedute .finita{background:none;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}.sedute .finita small{color:inherit}
+.banda{background:var(--osso);color:var(--ink);font-weight:700;padding:14px max(16px,calc(50vw - 520px))}.banda+.banda{border-top:2px solid var(--ink)}
+.numeri{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:20px max(16px,calc(50vw - 520px)) 0;gap:12px}.numeri div{display:flex;flex-direction:column-reverse}.numeri dt{font-size:15px;color:var(--tenue)}.numeri dd{margin:0;font-size:60px;font-weight:900;font-stretch:62%;line-height:.9}
+.zav{font-style:normal;font-size:14px;font-weight:700;color:var(--segno);margin-left:8px;text-transform:none;font-stretch:100%;letter-spacing:0}.gruppo{gap:4px!important}.dosi{white-space:normal;text-align:right;max-width:45%}
+.dritta{background:var(--osso);color:var(--ink);font-weight:800;padding:10px 12px}.grosso{font-size:22px;font-weight:700;line-height:1.25}.ok.largo{background:var(--rosso);color:var(--ink);font-weight:800;border-radius:4px;min-height:48px}
+.mesetto{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px;max-width:460px}.mesetto span{text-align:center;font-weight:700}.mesetto button{height:46px;min-height:0;padding:0;border-radius:4px;font-weight:800;font-size:17px;box-shadow:inset 0 0 0 2.5px var(--ink);color:var(--ink)}.mesetto .pieno{background:var(--ink);color:var(--osso)}.mesetto .mezzo{background:linear-gradient(135deg,var(--osso) 50%,transparent 50%)}.mesetto .riposo{box-shadow:none;background:#0000001f}.mesetto .dopo{opacity:.45}
+.regole{list-style:none;counter-reset:r;margin:0;padding:0;display:grid;gap:18px}.regole li{counter-increment:r;display:grid;grid-template-columns:52px 1fr;align-items:start}.regole li::before{content:counter(r);grid-row:1/3;font-size:46px;font-weight:900;font-stretch:62%;line-height:.85;color:var(--segno)}.regole b{font-size:19px}.regole span{grid-column:2;color:var(--tenue)}
+.livelli{display:grid;gap:6px}.livelli button{display:grid;grid-template-columns:38px 1fr;align-items:center;text-align:left;padding:10px 12px;background:var(--campo);border-radius:4px}.livelli b{font-size:32px;font-weight:900;font-stretch:62%}.livelli [aria-pressed=true]{background:var(--rosso);color:var(--ink)}.livelli [aria-pressed=true] small{color:inherit}
+.foglio .scambio{border-color:var(--bordo);margin:0}.foglio .scambio [aria-pressed=true]{background:var(--rosso);color:var(--ink)}.copie{border-top:1px solid var(--filo);padding-top:22px}
+h1,h2,.esercizio h3{word-spacing:.09em}.gruppo summary{justify-content:space-between;padding:8px 6px 8px 0}.gruppo details{border-top:1px solid var(--filo)}.gruppo .debole{margin:10px 0 16px}
+@media(max-width:759px){.quadro:not(.stretto) .figura{max-height:min(32vh,290px)}}
+.nero{background:var(--ink);color:var(--osso);border-radius:4px;min-height:56px;font-size:19px}#incolla{font-size:16px;line-height:1.35}
+.piatto{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.piatto b{display:block;font-size:19px;font-weight:800}.piatto small{color:#4d4a44;font-weight:500}.piatto svg{flex:none}
+.pezzo{padding-bottom:0;overflow:visible}
+#nav{position:sticky;inset:auto;top:0;z-index:4;border:0;padding:env(safe-area-inset-top) 8px 0;background:var(--ink)}#nav button{min-height:50px;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:none}#nav svg{display:none}#nav [aria-current]{color:var(--osso);box-shadow:inset 0 -4px var(--rosso)}
+#nav:not([hidden])+#vista .campo{padding-top:10px}</style><div class="pezzo"><nav id="nav" aria-label="Allenamento"></nav><main id="vista"></main></div></template>
+<script src="parte-2.js"></script>
+<script src="fine.js"></script>
+</body>
+</html>

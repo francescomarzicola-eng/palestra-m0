@@ -1,0 +1,4 @@
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;text-align:center;background:#ec3a2e;color:#0b0b0c;font:500 18px/1.45 system-ui,sans-serif}
+img{width:150px}h1{font-size:36px;line-height:1.05;letter-spacing:-.03em;margin:0}p{margin:0;max-width:34ch}
+a{display:grid;place-items:center;min-height:54px;padding:0 28px;border-radius:12px;background:#0b0b0c;color:#fff;font-weight:700;text-decoration:none}#casa{border-top:2px solid;padding-top:14px;margin-top:10px}

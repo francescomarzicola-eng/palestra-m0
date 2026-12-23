@@ -1,4 +1,4 @@
-> Qui ci sono cinque app, ognuna nella sua cartella con il suo `LEGGIMI.md`: **Codice** (`app/`), **Radar** (`radar/`), **Risparmi** (`risparmi/`), **Sbarra** (`base/`) e **Laboratorio** (`laboratorio/`). `comune/` contiene i pezzi condivisi, `nuvola/` monta Risparmi e Sbarra in una pagina privata dentro Claude. Qui sotto c'è la prova tecnica M0.
+> Qui ci sono sette app, ognuna nella sua cartella con il suo `LEGGIMI.md`: **Codice** (`app/`), **Radar** (`radar/`), **Risparmi** (`risparmi/`), **Diario** (`diario/`), **Sbarra** (`base/`), **Root** (`root/`, sicurezza e reti) e **Laboratorio** (`laboratorio/`, chimica). `comune/` contiene i pezzi condivisi, `nuvola/` monta Risparmi e Sbarra in una pagina privata dentro Claude. Qui sotto c'è la prova tecnica M0.
 
 # Palestra M0: prova tecnica
 

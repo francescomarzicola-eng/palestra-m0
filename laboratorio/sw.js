@@ -1,6 +1,6 @@
 // Copia tutta l'app nel dispositivo: si apre con o senza rete. Se modifichi un file, cambia VERSIONE.
-const VERSIONE = 'laboratorio-1';
-const FILE = ['./', 'index.html', 'stile.css', 'arnesi.js', 'app.js', 'manifest.webmanifest', 'icona.png', 'font/space-grotesk-latin-wght-normal.woff2', 'font/jetbrains-mono-latin-500-normal.woff2', '../comune/comune.js', '../comune/comune.css'];
+const VERSIONE = 'laboratorio-2';
+const FILE = ['./', 'index.html', 'stile.css', 'elementi.js', 'chimica.js', 'lezioni.js', 'app.js', 'manifest.webmanifest', 'icona.png', 'font/space-grotesk-latin-wght-normal.woff2', '../comune/comune.js', '../comune/comune.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, {cache: 'reload'}))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(nomi => Promise.all(nomi.filter(n => n.startsWith('laboratorio-') && n !== VERSIONE).map(n => caches.delete(n))))

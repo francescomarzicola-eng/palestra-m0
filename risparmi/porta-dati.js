@@ -1,0 +1,1 @@
+window.Porta = async j => { const D = C.apri({nome: 'risparmi', app: 'Risparmi', valida: K.valida}); await D.pronto; if (!D.salvataggio) throw new Error(); return D.unisci(j.voci.filter(v => typeof v?.id === 'string' && typeof v.m === 'number' && (v.via === true || K.valida(v)))); };

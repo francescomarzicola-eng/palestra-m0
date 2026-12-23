@@ -1,4 +1,4 @@
-// I calcoli del Laboratorio, separati dalla grafica. Niente esce dal dispositivo.
+// I calcoli di Root, separati dalla grafica. Niente esce dal dispositivo.
 window.L = {};
 {
 const utf8 = new TextDecoder('utf-8', {fatal: true}), byte = t => new TextEncoder().encode(t);
