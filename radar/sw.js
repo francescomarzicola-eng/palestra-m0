@@ -1,6 +1,6 @@
 // Tiene l'app sul dispositivo. L'edizione non passa da qui: app.js salva l'ultima da sé.
 // Se modifichi un file, cambia VERSIONE.
-const VERSIONE = 'radar-3';
+const VERSIONE = 'radar-4';
 const FILE = ['./', 'index.html', 'stile.css', 'app.js', 'manifest.webmanifest', 'icona.png',
   'font/schibsted-grotesk-latin-400-normal.woff2', 'font/schibsted-grotesk-latin-600-normal.woff2', 'font/schibsted-grotesk-latin-800-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, {cache: 'reload'}))))));

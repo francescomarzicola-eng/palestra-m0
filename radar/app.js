@@ -12,7 +12,7 @@ function el(nome, attributi = {}, ...figli) {
 }
 
 let ed = prendi('edizione', null), salvate = prendi('salvate', []), lette = new Set(prendi('lette', [])), spente = new Set(prendi('spente', []));
-let soloIt = prendi('soloit', false), filtro = 'tutto', avviso = '', visteFino = prendi('viste', 0);
+let foto = prendi('foto', true), soloIt = prendi('soloit', false), filtro = 'tutto', avviso = '', visteFino = prendi('viste', 0);
 
 const quando = t => {
   const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)), d = new Date(t * 1000);
@@ -100,8 +100,12 @@ function scheda(n, prima) {
   const link = el('a', {href: n.link, target: '_blank', rel: 'noopener noreferrer', onclick: () => { leggi(n); art.classList.add('letta'); }}, titolo(n));
   const h = el('h3', {lang: tradotta ? 'it' : n.lingua}, link), corpo = testo(n) && el('p', {class: 'testo', lang: n.testo_it ? 'it' : n.lingua}, testo(n));
   let originale = false;
-  const art = el('article', {class: [prima && 'prima', lette.has(n.link) && 'letta'].filter(Boolean).join(' ')},
-    el('p', {class: 'fonte'}, el('b', {}, n.fonte), ` · ${quando(n.t)}`, tradotta ? ' · tradotta' : n.lingua === 'en' ? ' · in inglese' : '', nuova(n) && el('span', {class: 'nuova'}, 'Nuova')),
+  // La foto arriva dal sito della notizia. Se non si carica sparisce e resta il testo.
+  const url = foto && /^https:\/\//.test(n.foto || '') && n.foto;
+  const figura = url && el('a', {class: 'foto', href: n.link, target: '_blank', rel: 'noopener noreferrer', tabindex: -1, 'aria-hidden': 'true', onclick: () => { leggi(n); art.classList.add('letta'); }},
+    el('img', {src: url, alt: '', loading: prima ? 'eager' : 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: () => { figura.remove(); art.classList.remove('confoto'); }, onload: ev => { if (ev.target.naturalWidth < 80) ev.target.dispatchEvent(new Event('error')); }}));
+  const art = el('article', {class: [prima && 'prima', url && 'confoto', lette.has(n.link) && 'letta'].filter(Boolean).join(' ')},
+    figura, el('p', {class: 'fonte'}, el('b', {}, n.fonte), ` · ${quando(n.t)}`, tradotta ? ' · tradotta' : n.lingua === 'en' ? ' · in inglese' : '', nuova(n) && el('span', {class: 'nuova'}, 'Nuova')),
     h, corpo,
     el('div', {class: 'azioni'},
       el('button', {type: 'button', 'aria-pressed': String(messa), onclick: ev => {
@@ -131,7 +135,7 @@ function nav() {
 function vai(id) { filtro = id; mostra(); scrollTo(0, 0); }
 function paginaFonti() {
   const riga = (nome, acceso, cambia, nota) => el('li', {}, el('label', {}, el('input', {type: 'checkbox', checked: acceso, onchange: ev => cambia(ev.target.checked)}), nome, nota && el('small', {}, nota)));
-  return el('div', {class: 'foglio'}, el('h2', {class: 'pagina'}, 'Fonti'), el('ul', {class: 'fonti'}, riga('Solo fonti italiane, niente traduzioni', soloIt, v => { soloIt = v; metti('soloit', v); })),
+  return el('div', {class: 'foglio'}, el('h2', {class: 'pagina'}, 'Fonti'), el('ul', {class: 'fonti'}, riga('Mostra le foto', foto, v => { foto = v; metti('foto', v); }, 'consumano più dati'), riga('Solo fonti italiane, niente traduzioni', soloIt, v => { soloIt = v; metti('soloit', v); })),
     el('p', {class: 'spiega'}, 'Togli la spunta alle fonti che non vuoi vedere.'),
     ...ed.argomenti.flatMap(a => [el('h2', {}, a.nome), el('ul', {class: 'fonti'}, ...ed.fonti.filter(f => f.arg === a.id).map(f =>
       riga(f.nome, !spente.has(f.nome), v => { v ? spente.delete(f.nome) : spente.add(f.nome); metti('spente', [...spente]); }, !f.ok ? 'non ha risposto' : f.quante ? `${f.quante} ${f.quante === 1 ? 'notizia' : 'notizie'}` : 'niente di recente')))]));

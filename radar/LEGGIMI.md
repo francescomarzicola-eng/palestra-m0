@@ -36,3 +36,7 @@ risposto e scrive l'edizione. Non serve installare nulla.
 ## Traduzione
 
 `traduci.py` gira su GitHub dopo la raccolta e traduce titoli e riassunti inglesi con Opus-MT (Università di Helsinki), gratuito e senza chiavi. È una traduzione automatica: l'app la segna come "tradotta" e il bottone "Originale" mostra il testo inglese. Se cambi le regole, aumenta `VERSIONE` in `traduci.py`. Se la traduzione non riesce, l'edizione esce in lingua originale.
+
+## Le foto
+
+Le foto non stanno in questo repository: l'edizione contiene solo il loro indirizzo e il telefono le prende dal sito della notizia, che quindi vede la richiesta. Si spengono in Fonti, "Mostra le foto".
