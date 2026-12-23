@@ -68,5 +68,5 @@ function paginaPassword() {
 const PAGINE = {banco: ['Banco', 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5L20 20', paginaBanco], rete: ['Reti', 'M12 4v6M5 20v-5h14v5M12 10v5M9 4h6M3 20h4M17 20h4', paginaRete], permessi: ['Permessi', 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z', paginaPermessi], password: ['Password', 'M8 12a4 4 0 1 0 0 .1M12 12h9M18 12v4', paginaPassword]};
 function mostra() { nav.replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', 'aria-current': id === pagina && 'page', onclick: () => { pagina = id; mostra(); scrollTo(0, 0); }}, C.icona(d), nome))); vista.replaceChildren(...PAGINE[pagina][2]()); }
 mostra();
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+
 }

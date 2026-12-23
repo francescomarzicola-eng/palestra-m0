@@ -168,4 +168,4 @@ $('#aggiorna').onclick = aggiorna;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ed && Date.now() / 1000 - ed.creata > 3600) aggiorna(); });
 mostra(); aggiorna();
 navigator.storage?.persist?.();
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+

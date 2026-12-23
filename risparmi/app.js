@@ -181,6 +181,6 @@ function mostra() {
 }
 D.quandoCambia(() => { if (pagina === 'mese' && mese > attuale()) mese = attuale(); const y = scrollY; mostra(); scrollTo(0, y); });
 D.pronto.then(mostra);
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+
 window.D = D; // per le prove
 }

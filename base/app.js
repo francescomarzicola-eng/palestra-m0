@@ -145,7 +145,7 @@ function mostra(resta) {
 D.quandoCambia(() => { window.Ponte?.cambiato(); if (fermo) return; const id = document.activeElement?.id; mostra(true); if (id && document.activeElement === document.body) document.getElementById(id)?.focus({preventScroll: true}); });
 let visto = C.giorno(); document.addEventListener('visibilitychange', () => { if (!document.hidden && visto !== C.giorno()) { if (g === visto) g = C.giorno(); visto = C.giorno(); mostra(); } });
 D.pronto.then(() => { mostra(); window.Ponte?.cambiato(); });
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+
 window.D = D; // per le prove e per il ponte
 window.Sbarra = {vai, mostra: () => mostra(true), apri: (id, giorno) => { const s = B.schede(D, giorno).find(x => x.id === id); if (s) { pagina = 'oggi'; g = giorno; apri(s); } }};
 }

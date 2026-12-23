@@ -168,5 +168,5 @@ function mostra() {
   vista.replaceChildren(...p.flat(9).filter(Boolean));
 }
 D.quandoCambia(() => { if (pagina === 'impara' && !document.querySelector('.atelier')) mostra(); });
-D.pronto.then(mostra); navigator.serviceWorker?.register('sw.js').catch(() => {});
+D.pronto.then(mostra); 
 }
