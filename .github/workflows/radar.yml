@@ -1,0 +1,31 @@
+# Prepara l'edizione di Radar. L'ora è UTC: in Italia si aggiunge 1 ora d'inverno e 2 d'estate.
+name: Radar
+on:
+  schedule:
+    - cron: '23 4,10,15,19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['radar/raccogli.py', 'radar/fonti.json', '.github/workflows/radar.yml']
+permissions:
+  contents: write
+concurrency: radar
+jobs:
+  edizione:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Leggi le fonti
+        run: |
+          git fetch -q --depth 1 origin dati && git show FETCH_HEAD:notizie.json > /tmp/prima.json || true
+          python3 radar/raccogli.py /tmp/notizie.json /tmp/prima.json
+      # Il ramo "dati" contiene sempre un solo commit con un solo file: così il repository non cresce.
+      - name: Pubblica sul ramo dati
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          file=$(git hash-object -w /tmp/notizie.json)
+          cartella=$(printf '100644 blob %s\tnotizie.json\n' "$file" | git mktree)
+          commit=$(git commit-tree "$cartella" -m 'Edizione di Radar')
+          git push -q --force origin "$commit:refs/heads/dati"

@@ -1,0 +1,33 @@
+{
+  "argomenti": [
+    {"id": "ai", "nome": "AI", "giorni": 7, "fonti": [
+      {"nome": "OpenAI", "url": "https://openai.com/news/rss.xml", "lingua": "en"},
+      {"nome": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "lingua": "en"},
+      {"nome": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml", "lingua": "en"},
+      {"nome": "Simon Willison", "url": "https://simonwillison.net/atom/entries/", "lingua": "en"},
+      {"nome": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "lingua": "en"},
+      {"nome": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "lingua": "en"},
+      {"nome": "AI4Business", "url": "https://www.ai4business.it/feed/", "lingua": "it"}
+    ]},
+    {"id": "tecnologia", "nome": "Tecnologia", "giorni": 3, "fonti": [
+      {"nome": "HDblog", "url": "https://www.hdblog.it/feed/", "lingua": "it"},
+      {"nome": "Wired Italia", "url": "https://www.wired.it/feed/rss", "lingua": "it"},
+      {"nome": "Punto Informatico", "url": "https://www.punto-informatico.it/feed/", "lingua": "it"},
+      {"nome": "DDay", "url": "https://www.dday.it/rss", "lingua": "it"},
+      {"nome": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "lingua": "en"}
+    ]},
+    {"id": "sicurezza", "nome": "Sicurezza", "giorni": 5, "fonti": [
+      {"nome": "Red Hot Cyber", "url": "https://www.redhotcyber.com/feed/", "lingua": "it"},
+      {"nome": "Cybersecurity360", "url": "https://www.cybersecurity360.it/feed/", "lingua": "it"},
+      {"nome": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "lingua": "en"},
+      {"nome": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "lingua": "en"},
+      {"nome": "Krebs on Security", "url": "https://krebsonsecurity.com/feed/", "lingua": "en"}
+    ]},
+    {"id": "mondo", "nome": "Mondo e Italia", "giorni": 2, "fonti": [
+      {"nome": "ANSA", "url": "https://www.ansa.it/sito/ansait_rss.xml", "lingua": "it"},
+      {"nome": "ANSA Mondo", "url": "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "lingua": "it"},
+      {"nome": "Il Post", "url": "https://www.ilpost.it/feed/", "lingua": "it"},
+      {"nome": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "lingua": "en"}
+    ]}
+  ]
+}
