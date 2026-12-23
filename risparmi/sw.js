@@ -1,5 +1,5 @@
 // Copia tutta l'app nel dispositivo: si apre con o senza rete. Se modifichi un file, cambia VERSIONE.
-const VERSIONE = 'risparmi-2';
+const VERSIONE = 'risparmi-3';
 const FILE = ['./', 'index.html', 'stile.css', 'conti.js', 'app.js', 'manifest.webmanifest', 'icona.png', 'font/figtree-latin-wght-normal.woff2', '../comune/comune.js', '../comune/comune.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, {cache: 'reload'}))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

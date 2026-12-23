@@ -72,7 +72,7 @@ K.indovina = (D, nome) => {
   const simile = gia.find(s => s.cat !== 'Altro' && parole(s.nota).some(w => w.length > 3 && p.includes(w)));
   return simile?.cat || 'Altro';
 };
-// "12,50 pizza", "ieri 30 benzina contanti", "13/12/2026 - 29,99€ - CapCut - Carta - nota", "stipendio 1000 al mese", "budget cibo 120"
+// "12,50 pizza", "ieri 30 benzina contanti", "13/12/2026 - 29,99€ - CapCut - Carta - nota", "stipendio 1500 al mese", "budget cibo 120"
 K.leggiRiga = (D, riga, oggi = C.giorno()) => {
   let t = ` ${riga.trim()} `, g = oggi, noto = false;
   const data = t.match(/(?<!\d)(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,5}))?(?![\d,.€])/);
