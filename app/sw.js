@@ -1,6 +1,6 @@
 // Copia tutta l'app nel dispositivo: da quel momento si apre con o senza rete.
 // Se modifichi un file, cambia VERSIONE: la nuova entra in uso dopo aver chiuso l'app del tutto.
-const VERSIONE = 'palestra-1';
+const VERSIONE = 'palestra-2';
 const FILE = ['./', 'index.html', 'stile.css', 'manifest.webmanifest', 'icona.png',
   'js/dati.js', 'js/python.js', 'js/editor.js', 'js/app.js', 'js/lavoratore.js',
   'content/python-1.js', 'content/python-2.js', 'content/indagini.js',

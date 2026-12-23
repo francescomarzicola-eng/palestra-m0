@@ -4,14 +4,14 @@ const vista = $('#vista');
 let lasciando = [];
 const testo = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const ICONE = {
-  oggi: '<path d="M3 9v6M6 6v12M6 12h12M18 6v12M21 9v6"/>', percorsi: '<path d="M5 20V8l7-4 7 4v12M9 20v-6h6v6"/>',
+  oggi: '<path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/>', percorsi: '<path d="M5 20V8l7-4 7 4v12M9 20v-6h6v6"/>',
   lab: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>', funzioni: '<path d="M4 5h16v14H4zM4 10h16M9 10v9"/>', diario: '<path d="M4 19V5M4 19h16M8 15v-4M12 15V7M16 15v-6"/>'};
 const VOCI = [['oggi', 'Oggi'], ['percorsi', 'Percorsi'], ['lab', 'Laboratorio'], ['funzioni', 'Funzioni'], ['diario', 'Diario']];
 $('#nav').innerHTML = VOCI.map(([k, n]) => `<a href="#${k}" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[k]}</svg><span>${n}</span></a>`).join('');
-const STATI = {nuovo: 'Da iniziare', corso: 'In allenamento', superato: 'Superato, da confermare', compreso: 'Compreso'};
+const STATI = {nuovo: 'Da iniziare', corso: 'In corso', superato: 'Superato, da confermare', compreso: 'Compreso'};
 const FASI = [['guidato', 'Esercizio guidato'], ['autonomo', 'Da solo'], ['reverse', 'Reverse engineering'], ['indagine', 'Debugging Detective'], ['verifica', 'Prova finale']];
 const TIPI = {codice: 'Scrivi', modifica: 'Modifica', bug: 'Trova il bug', uscita: "Prevedi l'uscita", cambio: 'Cosa cambia se', riga: 'Quale istruzione', errore: 'Perché dà errore', scelta: 'Ragiona', perche: 'Spiega con parole tue', missione: 'Missione', indagine: 'Indaga sul guasto'};
-const LASTRE = ['rossa', 'blu', 'gialla', 'verde', 'bianca'];
+const COLORI = ['rossa', 'blu', 'gialla', 'verde', 'bianca'];
 const arg = id => P.argomenti.find(t => t.id === id);
 const area = a => P.argomenti.filter(t => t.area === a).sort((x, y) => x.ordine - y.ordine);
 const minuti = s => s < 60 ? 'meno di 1 min' : s < 3600 ? Math.round(s / 60) + ' min' : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
@@ -26,17 +26,13 @@ P.mostraStato = () => {
 };
 
 // ---------- Oggi ----------
-function bilanciere() {
-  const p = P.progressi(), py = area('python'), lx = area('linux'), soloPy = !lx.length;
-  const alte = [150, 150, 122, 104, 88];
-  const lastra = (t, i, lato, eco) => {
-    const h = alte[i] || 80, x = lato < 0 ? 232 - i * 33 : 340 + i * 33, st = p.arg[t.id].stato;
-    return `<a href="#arg-${t.id}" ${eco ? 'aria-hidden="true" tabindex="-1"' : ''} class="lastra ${LASTRE[i % 5]} ${st}" aria-label="${esc(t.titolo)}: ${STATI[st]}"><title>${esc(t.titolo)}: ${STATI[st]}</title><rect x="${x}" y="${100 - h / 2}" width="28" height="${h}" rx="5"/>${st === 'superato' ? `<rect class="mezza" x="${x}" y="100" width="28" height="${h / 2}" rx="5"/>` : ''}</a>`;
-  };
-  return `<svg class="bilanciere" viewBox="0 0 600 212" role="group" aria-label="Bilanciere dei progressi">
-    <rect class="asta" x="40" y="94" width="520" height="12" rx="6"/><rect class="asta" x="262" y="86" width="9" height="28" rx="2"/><rect class="asta" x="329" y="86" width="9" height="28" rx="2"/>
-    ${py.map((t, i) => lastra(t, i, -1)).join('')}${(soloPy ? py : lx).map((t, i) => lastra(t, i, 1, soloPy)).join('')}
-    ${soloPy ? '<text x="300" y="203">Python</text>' : '<text x="180" y="203">Python</text><text x="418" y="203">Linux</text>'}</svg>`;
+// Gli argomenti come righe di un programma: numero, nome, barra che si riempie con gli esercizi riusciti.
+function righe() {
+  const p = P.progressi();
+  return `<ol class="righe">${[...area('python'), ...area('linux')].map((t, i) => {
+    const st = p.arg[t.id].stato, fatti = t.esercizi.filter(e => p.es[e.id]?.riuscite).length;
+    return `<li><a href="#arg-${t.id}" class="${COLORI[i % 5]} ${st}"><span class="n">${i + 1}</span><b>${esc(t.titolo)}</b><span class="quanto">${fatti}/${t.esercizi.length}</span><span class="barra"><i style="width:${100 * fatti / t.esercizi.length}%"></i></span><small>${STATI[st]}</small></a></li>`;
+  }).join('')}</ol>`;
 }
 function prossimo() {
   const p = P.progressi();
@@ -51,10 +47,9 @@ function oggi() {
   const p = P.progressi(), n = prossimo(), r = p.ripassi, c = Object.values(p.arg).filter(a => a.stato === 'compreso').length;
   const prove = Object.values(p.es).reduce((a, x) => a + x.prove, 0), copia = P.prendi('ultima-copia') || 0;
   const ricorda = prove >= 10 && Date.now() - copia > 7 * 864e5;
-  vista.innerHTML = `<section class="pedana"><h1>${c ? `${c} ${c === 1 ? 'argomento compreso' : 'argomenti compresi'}` : Object.values(p.arg).some(a => a.stato === 'superato') ? 'Lastre da confermare' : 'Il bilanciere è scarico'}</h1>
-    <p>${c ? 'Ogni lastra piena è un argomento che hai dimostrato di ricordare.' : 'Una lastra si riempie quando superi un argomento e poi lo ricordi ancora nei ripassi.'}</p>${bilanciere()}
-    <p class="legenda"><span class="pieno">Compreso</span><span class="meta">Superato, da confermare</span><span class="vuoto">Ancora da caricare</span></p></section>
-  <div class="due"><section><h2>Prossimo passo</h2>${n ? `<p><b>${esc(n.t.titolo)}</b><br>${esc(n.che)}</p><a class="tasto primo" href="${n.href}">Continua</a>` : '<p>Hai superato tutti gli argomenti di questa tappa. Torna per i ripassi: servono a confermarli.</p>'}</section>
+  vista.innerHTML = `<section class="pedana"><h1>${c ? `${c} ${c === 1 ? 'argomento compreso' : 'argomenti compresi'}` : Object.values(p.arg).some(a => a.stato === 'superato') ? 'Da confermare nei ripassi' : 'Si parte dalla riga 1'}</h1>
+    <p>${c ? 'Compreso vuol dire che lo ricordavi ancora nei ripassi, giorni dopo.' : 'Un argomento è compreso quando lo superi e poi lo ricordi ancora nei ripassi.'}</p>${n ? `<p class="prossimo"><b>Prossimo passo:</b> ${esc(n.t.titolo)}, ${esc(n.che)}</p><a class="tasto primo" href="${n.href}">Continua</a>` : '<p>Hai superato tutti gli argomenti di questa tappa. Torna per i ripassi.</p>'}${righe()}</section>
+  <div class="due">
   <section><h2>Da ripassare</h2>${r.length ? `<p><b class="grande">${r.length}</b> ${r.length === 1 ? 'esercizio rischia' : 'esercizi rischiano'} di essere dimenticat${r.length === 1 ? 'o' : 'i'}. Prima quelli che avevi sbagliato sentendoti sicuro.</p><a class="tasto" href="#es-${r[0]}">Ripassa ora</a>` : '<p>Niente in scadenza. I ripassi arrivano da soli dopo 1, 3, 7, 16, 35 e 80 giorni, se continui a rispondere bene.</p>'}</section></div>${ricorda ? `<p class="avviso">${copia ? 'È passata più di una settimana dall\'ultima copia dei tuoi progressi.' : 'I tuoi progressi esistono solo su questo dispositivo.'} <a href="#diario">Salva una copia</a></p>` : ''}`;
 }
 
@@ -62,7 +57,7 @@ function oggi() {
 function percorsi() {
   const p = P.progressi();
   const riga = (t, i) => { const a = p.arg[t.id];
-    return `<li class="${a.aperto ? '' : 'chiuso'}"><a href="#arg-${t.id}"><span class="disco ${LASTRE[i % 5]} ${a.stato}"></span><span><b>${esc(t.titolo)}</b><small>${esc(t.sommario)}</small></span><span class="esito">${a.aperto ? `${STATI[a.stato]}<br>${a.fatti} di ${t.esercizi.length}` : 'Prima: ' + esc(t.richiede.map(r => arg(r)?.titolo).join(', '))}</span></a></li>`; };
+    return `<li class="${a.aperto ? '' : 'chiuso'}"><a href="#arg-${t.id}"><span class="disco ${COLORI[i % 5]} ${a.stato}"></span><span><b>${esc(t.titolo)}</b><small>${esc(t.sommario)}</small></span><span class="esito">${a.aperto ? `${STATI[a.stato]}<br>${a.fatti} di ${t.esercizi.length}` : 'Prima: ' + esc(t.richiede.map(r => arg(r)?.titolo).join(', '))}</span></a></li>`; };
   vista.innerHTML = `<h1>Percorsi</h1><p>Il passo successivo si apre quando superi una prova finale e un reverse engineering al primo colpo, senza indizi.</p>
   <section><h2>Python</h2><ul class="lista">${area('python').map(riga).join('')}</ul></section>${area('linux').length ? `<section><h2>Linux</h2><ul class="lista">${area('linux').map(riga).join('')}</ul></section>` : ''}
   <section class="dopo"><h2>Nelle prossime tappe</h2><p>Terminale Linux, poi Python intermedio, sicurezza informatica, elettronica e reti neurali. Non sono ancora qui.</p></section>`;
@@ -393,9 +388,9 @@ function diario() {
   const errori = Object.entries(p.err).filter(([k]) => k !== '_').sort((a, b) => b[1].length - a[1].length).slice(0, 8);
   const liv = a => Math.max(0, ...area(a).flatMap(t => t.esercizi.filter(e => p.es[e.id]?.riuscite).map(e => e.livello)));
   const lista = s => P.argomenti.filter(t => p.arg[t.id].stato === s).map(t => `<a href="#arg-${t.id}">${esc(t.titolo)}</a>`).join(', ') || 'ancora nessuno';
-  vista.innerHTML = `<h1>Diario</h1><div class="numeri"><p><b>${fatti}</b>esercizi riusciti</p><p><b>${prove}</b>tentativi</p><p><b>${minuti(p.secondi)}</b>di allenamento</p><p><b>${liv('python') || '-'}</b>livello raggiunto, su 3</p></div>
-  <div class="due"><section><h2>Ultimi 14 giorni</h2><ul class="barre" aria-label="Minuti di allenamento al giorno">${giorni.map(g => `<li title="${data(g.d)}: ${g.s ? minuti(g.s) : 'riposo'}"><span>${data(g.d)}</span><i><u style="width:${g.s / max * 100}%"></u></i><b>${g.s ? minuti(g.s).replace('meno di 1', '< 1') : ''}</b></li>`).join('')}</ul></section>
-  <section><h2>Cosa so davvero</h2><p><b>Compresi:</b> ${lista('compreso')}</p><p><b>Superati, da confermare:</b> ${lista('superato')}</p><p><b>In allenamento:</b> ${lista('corso')}</p><p><b>Da ripassare oggi:</b> ${p.ripassi.length || 'niente'}</p>
+  vista.innerHTML = `<h1>Diario</h1><div class="numeri"><p><b>${fatti}</b>esercizi riusciti</p><p><b>${prove}</b>tentativi</p><p><b>${minuti(p.secondi)}</b>di studio</p><p><b>${liv('python') || '-'}</b>livello raggiunto, su 3</p></div>
+  <div class="due"><section><h2>Ultimi 14 giorni</h2><ul class="barre" aria-label="Minuti di studio al giorno">${giorni.map(g => `<li title="${data(g.d)}: ${g.s ? minuti(g.s) : 'riposo'}"><span>${data(g.d)}</span><i><u style="width:${g.s / max * 100}%"></u></i><b>${g.s ? minuti(g.s).replace('meno di 1', '< 1') : ''}</b></li>`).join('')}</ul></section>
+  <section><h2>Cosa so davvero</h2><p><b>Compresi:</b> ${lista('compreso')}</p><p><b>Superati, da confermare:</b> ${lista('superato')}</p><p><b>In corso:</b> ${lista('corso')}</p><p><b>Da ripassare oggi:</b> ${p.ripassi.length || 'niente'}</p>
   <h2>Sicuro, ma sbagliato</h2><p>${p.sicuri ? `${p.sicuriSbagliati} volte su ${p.sicuri} eri sicuro e la risposta era un'altra. Sono gli errori più utili.` : 'Quando dichiari di essere sicuro e sbagli, lo trovi qui.'}</p>
   <h2>Errori più frequenti</h2>${errori.length ? `<ul class="lista stretta">${errori.map(([k, l]) => { const u = P.esercizio(l[l.length - 1].es); return `<li><a href="#es-${u.e.id}"><span class="punto ko"></span><span><b>${esc(k)}</b><small>${esc(ERRORI[k] || 'Ultima volta in: ' + u.e.titolo)}</small></span><span class="esito">${l.length} ${l.length === 1 ? 'volta' : 'volte'}</span></a></li>`; }).join('')}</ul>` : '<p>Ancora nessuno. Arriveranno, ed è il punto.</p>'}</section></div>
   <section class="riquadro"><h2>I tuoi dati</h2><p>Restano su questo dispositivo. Una copia salvata fuori dall'app (iCloud, Drive, un disco) è l'unica vera protezione se il telefono si rompe o elimini l'app, e serve anche a passare i progressi sul PC.</p>
@@ -405,7 +400,7 @@ function diario() {
   const o = $('#espo'), ora = t => new Date(t).toLocaleString('it-IT', {dateStyle: 'medium', timeStyle: 'short'}), quanti = x => `${x.prove} tentativi, ${x.funzioni} funzioni tue`;
   $('#esp').onclick = async () => {
     try {
-      const f = new File([await P.esporta()], `palestra-${P.giornoDi(Date.now())}.json`, {type: 'application/json'});
+      const f = new File([await P.esporta()], `codice-${P.giornoDi(Date.now())}.json`, {type: 'application/json'});
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files: [f]})) await navigator.share({files: [f]});
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
       P.metti('ultima-copia', Date.now()); o.textContent = 'Copia creata. Controlla che il file sia dove volevi.';

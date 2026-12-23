@@ -1,4 +1,4 @@
-"""Motore della palestra: esegue il codice di chi studia, lo traccia e lo verifica."""
+"""Motore di Codice: esegue il codice di chi studia, lo traccia e lo verifica."""
 import ast, builtins, io, json, sys, traceback
 
 NOME = "<tuo codice>"

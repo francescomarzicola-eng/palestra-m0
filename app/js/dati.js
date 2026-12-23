@@ -76,8 +76,8 @@ P.ripristina = async t => {
 P.esporta = async () => JSON.stringify({palestra: 1, creato: new Date().toISOString(), impronta: await impronta(docs), docs});
 // Legge un file senza toccare nulla e dice che cosa aggiungerebbe.
 P.leggiCopia = async testo => {
-  let j; try { j = JSON.parse(testo); } catch { throw new Error('Questo file non è una copia della palestra, oppure è incompleto.'); }
-  if (j?.palestra !== 1 || !j.docs || typeof j.docs !== 'object') throw new Error('Questo file non è una copia della palestra.');
+  let j; try { j = JSON.parse(testo); } catch { throw new Error('Questo file non è una copia di Codice, oppure è incompleto.'); }
+  if (j?.palestra !== 1 || !j.docs || typeof j.docs !== 'object') throw new Error('Questo file non è una copia di Codice.');
   if (await impronta(j.docs) !== j.impronta) throw new Error('Il file è stato modificato o danneggiato: non lo carico.');
   for (const [id, d] of Object.entries(j.docs)) if (!valido(id, d)) throw new Error('Il file contiene dati che non riconosco: non lo carico.');
   const nostri = new Set(P.eventi().map(e => e.i)), nuovi = Object.values(j.docs).filter(d => d.k === 'ev').flatMap(d => d.e).filter(e => !nostri.has(e.i));

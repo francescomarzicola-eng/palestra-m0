@@ -1,4 +1,4 @@
-# Come si scrivono i contenuti - La mia palestra di programmazione
+# Come si scrivono i contenuti - Codice
 
 Chi studia: adulto italiano che riparte da zero, vuole CAPIRE e non copiare. Regole: tutto in italiano corretto (accenti giusti),
 tono diretto e adulto, "tu", frasi brevi. MAI emoji. Niente esempi presi dal lavoro.

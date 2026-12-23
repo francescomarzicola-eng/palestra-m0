@@ -1,4 +1,4 @@
-# La mia palestra
+# Codice
 
 App per imparare Python capendo, non copiando. Funziona senza rete dopo la prima apertura, non usa account né servizi
 a pagamento e non invia i tuoi dati a nessuno.
@@ -17,7 +17,7 @@ Non ci sono ancora: terminale Linux, sicurezza, elettronica, reti neurali, sincr
 | File | A che cosa serve |
 |---|---|
 | `index.html`, `stile.css`, `font/` | struttura e aspetto |
-| `js/dati.js` | salvataggio (IndexedDB), progressi, ripassi, copie di sicurezza |
+| `js/dati.js` | salvataggio (IndexedDB, con il vecchio nome `palestra` per non perdere i progressi), progressi, ripassi, copie di sicurezza |
 | `js/app.js` | le schermate e gli esercizi |
 | `js/editor.js` | l'editor di codice |
 | `js/python.js`, `js/lavoratore.js` | accendono Python in un processo separato e lo fermano se non finisce |
