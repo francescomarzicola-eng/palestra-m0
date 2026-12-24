@@ -177,7 +177,7 @@ function vai(p) { scelta = null; nuova = true; if (p !== 'budget') bozza = null;
 function mostra() {
   document.querySelector('#nav').replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', 'aria-current': id === pagina && 'page', onclick: () => vai(id)}, C.icona(d), nome)));
   const [testata, ...resto] = PAGINE[pagina][2]();
-  vista.replaceChildren(...[testata, ...D.avvisi(), ...resto].filter(Boolean));
+  vista.replaceChildren(...[D.passaggio(), testata, ...D.avvisi(), ...resto].filter(Boolean));
 }
 D.quandoCambia(() => { if (pagina === 'mese' && mese > attuale()) mese = attuale(); const y = scrollY; mostra(); scrollTo(0, y); });
 D.pronto.then(mostra);

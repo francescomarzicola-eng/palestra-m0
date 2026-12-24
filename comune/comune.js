@@ -139,7 +139,29 @@ C.apri = ({nome, app, valida, prima = []}) => {
     return C.el('section', {class: 'copie'}, C.el('h2', {}, 'I tuoi dati'),
       C.el('p', {}, `Stanno solo su questo dispositivo. ${u ? `Ultima copia salvata: ${C.quale(C.giorno(u)).toLowerCase()}.` : 'Non hai ancora salvato una copia.'}`),
       C.el('div', {class: 'fila'}, C.el('button', {type: 'button', class: 'forte', onclick: D.salvaCopia}, 'Salva una copia'), C.el('button', {type: 'button', class: 'debole', onclick: D.carica}, 'Rimetti una copia')),
+      suHome ? C.el('button', {type: 'button', class: 'debole', onclick: D.incolla}, 'Incolla i dati dal browser') : mobile && D.tastoCopia('Copia i dati per l\'icona sulla Home', 'debole', () => C.avviso('Copiati: ora incollali nell\'icona.')),
       C.el('details', {}, C.el('summary', {}, 'Copie automatiche'), C.el('p', {}, 'Una al giorno, le ultime dieci. Servono se cancelli qualcosa per sbaglio.'), lista));
+  };
+  // Dal browser all'icona sulla Home: iOS dà a ognuno i suoi dati, gli appunti sono il ponte. Il testo si prepara prima del tocco: Safari non aspetta.
+  const suHome = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, mobile = /iPhone|iPad/.test(navigator.userAgent), chiuso = `${nome}-passati`;
+  D.incolla = async () => {
+    let t; try { t = await navigator.clipboard.readText(); } catch { return C.avviso('Non ho potuto leggere gli appunti: tocca di nuovo e scegli Incolla.'); }
+    try { const l = await D.leggiCopia(t.trim()), n = D.nuoveIn(l); await D.unisci(l); C.avviso(n ? `Fatto: ${n} ${n === 1 ? 'voce' : 'voci'}.` : 'Le avevi già tutte.'); navigator.clipboard.writeText('').catch(() => {}); }
+    catch { C.avviso('Negli appunti non ci sono i dati: prima copiali dalla pagina nel browser.'); }
+  };
+  D.passaggio = () => {
+    if (suHome) return !voci.size && C.el('p', {class: 'promemoria passaggio'}, 'I tuoi dati sono nel browser? Copiali lì, poi:', C.el('button', {type: 'button', onclick: D.incolla}, 'Incolla i dati'));
+    let gia = false; try { gia = localStorage[chiuso] === '1'; } catch {}
+    if (!mobile || gia || !conta([...voci.values()])) return false;
+    const n = C.el('p', {class: 'promemoria passaggio'}, 'L\'icona sulla Home è vuota?', D.tastoCopia('Copia i dati', '', () => n.replaceChildren('Copiati. Ora apri l\'icona sulla Home e tocca "Incolla i dati".')));
+    return n;
+  };
+  D.tastoCopia = (nome, classe, fatto) => {
+    let testo = ''; D.esporta().then(t => { testo = t; }, () => {});
+    return C.el('button', {type: 'button', class: classe, onclick: async () => {
+      try { if (!testo) throw 0; await navigator.clipboard.writeText(testo); } catch { return C.avviso('Copia non riuscita: tocca di nuovo.'); }
+      try { localStorage[chiuso] = '1'; } catch {} fatto();
+    }}, nome);
   };
   D.avvisi = () => [!D.salvataggio && C.el('p', {class: 'allarme', role: 'alert'}, 'Non riesco a salvare su questo dispositivo: lo spazio potrebbe essere finito. Salva una copia prima di chiudere.'),
     D.scartate > 0 && C.el('p', {class: 'allarme'}, `${D.scartate} voci illeggibili non sono mostrate.`),
