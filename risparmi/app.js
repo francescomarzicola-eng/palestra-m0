@@ -5,13 +5,14 @@ const vista = document.querySelector('#vista');
 const nomeMese = (m, o = {month: 'long', year: 'numeric'}) => C.scrivi(`${m}-01`, o);
 const attuale = () => C.giorno().slice(0, 7);
 
-const ICONE = {Casa: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', Cibo: 'M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21M17 21V3c-2 1.5-3 4-3 8h3', Trasporti: 'M5 16H2.5v-4L6 11l2.5-4H15l3.5 4 3 1v4H19M9 16h6M7 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 7v4M6 11h12', Svago: 'M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3zM14 7v2M14 11v2M14 15v2', Shopping: 'M5 8h14l1 12H4zM9 11V7a3 3 0 0 1 6 0v4', Regali: 'M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.5 4S12 9 12 9s0-5 2.5-5S17 9 12 9', Salute: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', Abbonamenti: 'M5 11a7 7 0 0 1 12-4l2 2M19 4.5V9h-4.5M19 13a7 7 0 0 1-12 4l-2-2M5 19.5V15h4.5', Altro: 'M6 12h.01M12 12h.01M18 12h.01', Entrata: 'M12 4v14M6 12l6 6 6-6'};
+const ICONE = {Casa: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', Cibo: 'M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21M17 21V3c-2 1.5-3 4-3 8h3', Trasporti: 'M5 16H2.5v-4L6 11l2.5-4H15l3.5 4 3 1v4H19M9 16h6M7 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 7v4M6 11h12', Svago: 'M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3zM14 7v2M14 11v2M14 15v2', Shopping: 'M5 8h14l1 12H4zM9 11V7a3 3 0 0 1 6 0v4', Regali: 'M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.5 4S12 9 12 9s0-5 2.5-5S17 9 12 9', Salute: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', Abbonamenti: 'M5 11a7 7 0 0 1 12-4l2 2M19 4.5V9h-4.5M19 13a7 7 0 0 1-12 4l-2-2M5 19.5V15h4.5', Altro: 'M6 12h.01M12 12h.01M18 12h.01', Entrata: 'M12 4v14M6 12l6 6 6-6', Stipendio: 'M3 7h18v11H3zM12 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6 10v5M18 10v5', Vendite: 'M4 12V4h8l8 8-8 8zM8.5 8h.01', Sito: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18'};
+const segnoFonte = f => ({Stipendio: 'Stipendio', Vendite: 'Vendite', 'Sito dropshipping': 'Sito'})[f] || 'Entrata', bolloFonte = f => el('i', {class: 'bollo c-Entrata'}, C.icona(ICONE[segnoFonte(f)]));
 const bollo = c => el('i', {class: `bollo c-${c}`}, C.icona(ICONE[c] || ICONE.Altro));
 // ---------- Aggiungi e modifica ----------
-function modulo(v, tipo = v?.tipo || 'spesa') {
-  let cat = v?.cat || null, con = v?.con || 'Carta', stip = v?.stipendio ?? true;
+function modulo(v, tipo = v?.tipo || 'spesa', da = 'Stipendio') {
+  let cat = v?.cat || null, con = v?.con || 'Carta', fonte = v?.tipo === 'entrata' ? K.fonte(v) : da;
   const importo = el('input', {id: 'importo', class: 'cifra', inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', 'aria-label': 'Importo in euro', value: v ? (v.c / 100).toFixed(2).replace('.', ',') : ''});
-  const nota = el('input', {id: 'nota', autocomplete: 'off', maxlength: 200, placeholder: tipo === 'spesa' ? 'Che cosa hai comprato' : 'Per esempio: tredicesima', 'aria-label': 'Nome', value: v?.nota || ''});
+  const nota = el('input', {id: 'nota', autocomplete: 'off', maxlength: 200, placeholder: tipo === 'spesa' ? 'Che cosa hai comprato' : 'Nota, se serve', 'aria-label': 'Nome', value: v?.nota || ''});
   const det = el('input', {id: 'det', autocomplete: 'off', maxlength: 300, placeholder: 'Dettagli, se servono', 'aria-label': 'Dettagli', value: v?.det || ''});
   const giorno = el('input', {id: 'giorno', type: 'date', max: '2099-12-31', value: v?.g || (mese === attuale() ? C.giorno() : `${mese}-01`)});
   const errore = el('p', {class: 'errore', role: 'alert'});
@@ -23,12 +24,12 @@ function modulo(v, tipo = v?.tipo || 'spesa') {
     if (tipo === 'spesa' && !cat) { errore.textContent = 'Scegli una categoria.'; return; }
     if (!C.eGiorno(giorno.value)) { errore.textContent = 'Scegli una data.'; return; }
     const base = {id: v?.id, tipo, c, g: giorno.value, nota: nota.value.trim(), det: det.value.trim()};
-    D.metti(tipo === 'spesa' ? {...base, cat, con} : {...base, stipendio: stip});
-    d.close(); C.avviso(v ? 'Modificata.' : tipo === 'spesa' ? `${e(c)} in ${cat}` : `Entrata di ${e(c)}`);
+    D.metti(tipo === 'spesa' ? {...base, cat, con} : {...base, stipendio: fonte === 'Stipendio' && !K.tredicesima(nota.value), fonte});
+    d.close(); C.avviso(v ? 'Modificata.' : tipo === 'spesa' ? `${e(c)} in ${cat}` : `${fonte}: ${e(c)}`);
   }},
     !v && el('div', {class: 'scambio'}, scelte([['spesa', 'Spesa'], ['entrata', 'Entrata']], tipo, t => { d.close(); modulo(null, t); })),
     el('div', {class: 'grande'}, importo, el('span', {'aria-hidden': 'true'}, '€')),
-    tipo === 'spesa' ? el('div', {class: 'griglia', role: 'group', 'aria-label': 'Categoria'}, scelte(K.CATEGORIE.map(c => [c, c]), cat, x => { cat = x; })) : el('div', {class: 'scambio'}, scelte([[true, 'Stipendio'], [false, 'Altra entrata']], stip, x => { stip = x; })),
+    tipo === 'spesa' ? el('div', {class: 'griglia', role: 'group', 'aria-label': 'Categoria'}, scelte(K.CATEGORIE.map(c => [c, c]), cat, x => { cat = x; })) : el('div', {class: 'griglia fonti', role: 'group', 'aria-label': 'Da dove arriva'}, scelte(K.FONTI.map(f => [f, f]), fonte, x => { fonte = x; })),
     nota, det,
     el('div', {class: 'due'}, giorno, tipo === 'spesa' && el('div', {class: 'scambio'}, scelte([['Carta', 'Carta'], ['Contanti', 'Contanti']], con, x => { con = x; }))),
     errore, el('button', {class: 'forte'}, v ? 'Salva le modifiche' : 'Aggiungi'),
@@ -38,8 +39,8 @@ function modulo(v, tipo = v?.tipo || 'spesa') {
 }
 
 // ---------- Il mese ----------
-const riga = v => el('li', {}, el('button', {type: 'button', class: 'voce', onclick: () => modulo(v)}, bollo(v.tipo === 'spesa' ? v.cat : 'Entrata'),
-  el('span', {}, v.nota || (v.tipo === 'spesa' ? v.cat : v.stipendio ? 'Stipendio' : 'Entrata'), el('small', {}, [v.tipo === 'spesa' ? `${v.cat}, ${v.con.toLowerCase()}` : 'Entrata', v.det].filter(Boolean).join('. '))),
+const riga = v => el('li', {}, el('button', {type: 'button', class: 'voce', onclick: () => modulo(v)}, v.tipo === 'spesa' ? bollo(v.cat) : bolloFonte(K.fonte(v)),
+  el('span', {}, v.nota || (v.tipo === 'spesa' ? v.cat : K.fonte(v)), el('small', {}, [v.tipo === 'spesa' ? `${v.cat}, ${v.con.toLowerCase()}` : `Entrata, ${K.fonte(v).toLowerCase()}`, v.det].filter(Boolean).join('. '))),
   el('b', {class: v.tipo}, `${v.tipo === 'spesa' ? '' : '+'}${e(v.c)}`)));
 const perGiorno = l => [...Map.groupBy(l.sort((a, b) => a.g === b.g ? b.m - a.m : a.g < b.g ? 1 : -1), v => v.g)].map(([g, x]) => el('section', {class: 'giorno'}, el('h3', {}, C.quale(g)), el('ul', {class: 'elenco'}, x.map(riga))));
 
@@ -82,8 +83,8 @@ function casella() {
     if (!v) return sotto.replaceChildren(el('p', {}, 'Manca il prezzo.'));
     if (buone.length > 1 || no.length) { const m = buone.filter(x => x.tipo).length, p = buone.length - m; return sotto.replaceChildren(el('p', {}, [m && `${m} ${m === 1 ? 'movimento' : 'movimenti'}`, p && `${p} ${p === 1 ? 'voce' : 'voci'} del piano`, no.length && `${no.length} ${no.length === 1 ? 'riga' : 'righe'} senza prezzo`].filter(Boolean).join(', '))); }
     if (v.genere) return sotto.replaceChildren(el('p', {}, `Piano del mese: ${v.nome}, ${e(v.c)}`));
-    if (v.tipo === 'entrata') return sotto.replaceChildren(el('p', {}, `Entrata di ${e(v.c)}, ${C.quale(v.g).toLowerCase()}`));
     const cambia = x => { correzione = {...correzione, ...x}; capisci(); };
+    if (v.tipo === 'entrata') return sotto.replaceChildren(el('p', {}, `Entrata di ${e(v.c)}, ${C.quale(v.g).toLowerCase()}`), el('select', {id: 'fonte-capita', 'aria-label': 'Da dove arriva', onchange: ev => cambia({fonte: ev.target.value, stipendio: ev.target.value === 'Stipendio'})}, K.FONTI.map(f => el('option', {value: f, selected: f === v.fonte}, f))));
     sotto.replaceChildren(el('p', {}, `${e(v.c)}, ${C.quale(v.g).toLowerCase()}`), el('select', {id: 'cat-capita', 'aria-label': 'Categoria', onchange: ev => cambia({cat: ev.target.value})}, K.CATEGORIE.map(c => el('option', {value: c, selected: c === v.cat}, c))), el('button', {type: 'button', 'aria-label': `Pagato con ${v.con}, tocca per cambiare`, onclick: () => cambia({con: v.con === 'Carta' ? 'Contanti' : 'Carta'})}, v.con));
   }
   function segna() {
@@ -104,15 +105,24 @@ function categoria(r, c) {
   const l = r.spese.filter(s => s.cat === c.nome);
   C.finestra(c.nome, el('p', {}, `${e(c.speso)}${c.budget ? ` su ${e(c.budget)}` : ''} a ${nomeMese(r.m, {month: 'long'}).toLowerCase()}.`), l.length ? el('div', {onclick: ev => { if (ev.target.closest('.voce')) ev.currentTarget.closest('dialog').close(); }}, perGiorno(l)) : el('p', {}, 'Nessuna spesa.'));
 }
+// Le entrate del mese, divise per provenienza. Il più apre il modulo già impostato, la riga mostra i singoli incassi.
+const perMese = () => nomeMese(mese, {month: 'long'}).toLowerCase();
+function fonte(f) {
+  const d = C.finestra(f.nome, el('p', {}, `${e(f.c)} a ${perMese()}.`), el('div', {onclick: ev => { if (ev.target.closest('.voce')) d.close(); }}, perGiorno(f.voci)), el('button', {type: 'button', class: 'forte', onclick: () => { d.close(); modulo(null, 'entrata', f.nome); }}, 'Aggiungi'));
+}
+const entrate = r => el('section', {class: 'entrate'}, el('div', {class: 'capo'}, el('h2', {}, 'Entrate'), el('b', {}, e(r.incassato))),
+  el('ul', {class: 'fonte'}, r.fonti.map(f => { const n = f.voci.length, aspetta = f.nome === 'Stipendio' && r.previsto && r.piano.stipendio > 0;
+    return el('li', {}, el('button', {type: 'button', class: 'nome', onclick: () => n ? fonte(f) : modulo(null, 'entrata', f.nome)}, bolloFonte(f.nome), el('span', {}, f.nome, el('small', {}, n ? `${n} ${n === 1 ? 'entrata' : 'entrate'}, ${Math.round(f.c / r.incassato * 100)}%` : !aspetta && 'Ancora niente', aspetta && `${n ? '. ' : ''}Mensile previsto: ${e(r.piano.stipendio)}`)), el('b', {class: n ? 'entrata' : 'zero'}, e(f.c))),
+      el('button', {type: 'button', class: 'piu', 'aria-label': `Aggiungi un'entrata: ${f.nome}`, onclick: () => modulo(null, 'entrata', f.nome)}, C.icona('M12 5v14M5 12h14'))); })));
 const elencoMovimenti = l => l.length ? [el('p', {class: 'conto'}, `${l.length} ${l.length === 1 ? 'movimento' : 'movimenti'}`), ...perGiorno(l)] : [el('p', {class: 'conto'}, 'Niente, per ora.')];
 function paginaMese() {
   const r = K.mese(D, mese), sopra = r.resta < 0, consigli = K.consigli(D, mese), mov = [...D.tutte('spesa'), ...D.tutte('entrata')], lista = el('div');
-  const riempi = () => { const q = cerca.trim().toLowerCase(); lista.replaceChildren(...elencoMovimenti(mov.filter(v => q ? `${v.nota} ${v.det || ''} ${v.cat || 'entrata'} ${v.con || ''}`.toLowerCase().includes(q) : v.g.startsWith(mese)))); }; riempi();
+  const riempi = () => { const q = cerca.trim().toLowerCase(); lista.replaceChildren(...elencoMovimenti(mov.filter(v => q ? `${v.nota} ${v.det || ''} ${v.cat || `entrata ${K.fonte(v)}`} ${v.con || ''}`.toLowerCase().includes(q) : v.g.startsWith(mese)))); }; riempi();
   return [el('header', {class: 'campo'}, cambiaMese(), casella(), el('div', {class: 'quadro'},
       el('div', {class: 'detto'}, el('p', {class: 'totale'}, e(r.speso)), el('p', {}, `spesi a ${nomeMese(mese, {month: 'long'}).toLowerCase()}`),
         r.entrato > 0 && el('p', {class: 'avanza'}, sopra ? 'Sei sotto di ' : 'Ti restano ', el('b', {}, e(Math.abs(r.resta))), r.fisse + r.risparmio > 0 && ', tolte fisse e salvadanaio', '.', r.previsto && r.stipendio > 0 && el('small', {}, `Compreso lo stipendio previsto di ${e(r.stipendio)}.`))), torta(r))),
     r.giorniRimasti > 0 && r.budget > 0 && el('section', {class: 'algiorno'}, el('b', {}, e(r.alGiorno)), el('p', {}, r.budget > r.speso ? `al giorno fino a fine mese, per stare nel budget di ${e(r.budget)}` : `al giorno: il budget di ${e(r.budget)} è finito, ${e(r.speso - r.budget)} in più`)),
-    el('div', {class: 'colonne'}, el('div', {class: 'pila'}, r.speso > 0 && el('section', {}, el('h2', {}, 'Dove vanno'), el('ul', {class: 'categorie'}, r.cat.filter(c => c.speso).sort((a, b) => b.speso - a.speso).map(c => el('li', {}, el('button', {type: 'button', onclick: () => categoria(r, c)}, bollo(c.nome), el('span', {}, c.nome, el('small', {}, `${Math.round(c.speso / r.speso * 100)}% ${c.budget ? c.speso > c.budget ? `, ${e(c.speso - c.budget)} oltre il budget` : `, restano ${e(c.budget - c.speso)}` : ''}`.replace(' ,', ','))), el('b', {}, e(c.speso))))))),
+    el('div', {class: 'colonne'}, el('div', {class: 'pila'}, entrate(r), r.speso > 0 && el('section', {}, el('h2', {}, 'Dove vanno'), el('ul', {class: 'categorie'}, r.cat.filter(c => c.speso).sort((a, b) => b.speso - a.speso).map(c => el('li', {}, el('button', {type: 'button', onclick: () => categoria(r, c)}, bollo(c.nome), el('span', {}, c.nome, el('small', {}, `${Math.round(c.speso / r.speso * 100)}% ${c.budget ? c.speso > c.budget ? `, ${e(c.speso - c.budget)} oltre il budget` : `, restano ${e(c.budget - c.speso)}` : ''}`.replace(' ,', ','))), el('b', {}, e(c.speso))))))),
       r.speso > 0 && consigli.length > 0 && el('section', {class: 'consigli'}, el('h2', {}, 'Da guardare'), consigli.slice(0, 2).map(([t, x]) => el('div', {}, el('h3', {}, t), el('p', {}, x))))),
       mov.length > 0 && el('section', {}, el('h2', {}, 'Movimenti'), el('input', {id: 'cerca', type: 'search', placeholder: 'Cerca in tutti i mesi', 'aria-label': 'Cerca', value: cerca, oninput: ev => { cerca = ev.target.value; riempi(); }}), lista))];
 }
@@ -173,13 +183,15 @@ function paginaBudget() {
 
 // ---------- Navigazione ----------
 const PAGINE = {mese: ['Mese', 'M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.5 8H16z', paginaMese], anno: ['Andamento', 'M5 20V11M12 20V4M19 20v-6', paginaAnno], budget: ['Piano', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', paginaBudget]};
-function vai(p) { scelta = null; nuova = true; if (p !== 'budget') bozza = null; if (p === 'mese' && pagina === 'mese') mese = attuale(); pagina = p; mostra(); scrollTo(0, 0); }
+function vai(p) { scelta = null; nuova = true; if (p !== 'budget') bozza = null; if (p === 'mese' && pagina === 'mese') mese = attuale(); pagina = p; mostra(); vista.scrollTop = 0; }
 function mostra() {
   document.querySelector('#nav').replaceChildren(...Object.entries(PAGINE).map(([id, [nome, d]]) => el('button', {type: 'button', 'aria-current': id === pagina && 'page', onclick: () => vai(id)}, C.icona(d), nome)));
   const [testata, ...resto] = PAGINE[pagina][2]();
   vista.replaceChildren(...[D.passaggio(), testata, ...D.avvisi(), ...resto].filter(Boolean));
 }
-D.quandoCambia(() => { if (pagina === 'mese' && mese > attuale()) mese = attuale(); const y = scrollY; mostra(); scrollTo(0, y); });
+// Alla chiusura della tastiera iOS può lasciare la pagina spostata: la si rimette a posto.
+addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) scrollTo(0, 0); }, 60));
+D.quandoCambia(() => { if (pagina === 'mese' && mese > attuale()) mese = attuale(); const y = vista.scrollTop; mostra(); vista.scrollTop = y; });
 D.pronto.then(mostra);
 
 window.D = D; // per le prove

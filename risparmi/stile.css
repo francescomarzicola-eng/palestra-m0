@@ -42,3 +42,10 @@ i.entra{background:var(--menta)}i.esce{background:#ffb3d1}.legenda{display:flex;
 .capito{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.capito:empty{display:none}.capito option{color:#04140d}.capito p{font-weight:600;margin-right:auto}.capito select,.capito button{width:auto;background:#ffffff26;color:#fff;border:0;min-height:44px;padding:6px 14px;font-size:16px;font-weight:600;border-radius:11px}
 .avanza{margin-top:4px}.avanza small{color:#c2ddd1}.detto p.avanza{font-size:17px}.pila{display:grid;gap:34px;align-content:start}.colonne section{min-width:0}
 .pila,.pila>section,.colonne>*{min-width:0;grid-template-columns:minmax(0,1fr)}.voce span,.categorie span{min-width:0}.voce b{flex:none}.casella>div:first-child button{align-self:end;min-height:52px}
+
+.capo{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.capo b{font-size:24px;font-weight:800;color:var(--fatto)}
+.fonte{list-style:none;padding:0;margin:8px 0 0}.fonte li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--filo)}.fonte li:first-child{border-top:0}.fonte .nome{flex:1;min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;padding:11px 0;font-size:18px}.fonte .zero{color:var(--tenue);font-weight:500}.fonte .entrata{color:var(--fatto)}
+.fonte .piu{flex:none;width:44px;padding:0;display:grid;place-items:center;border-radius:13px;background:var(--fascia);color:var(--sufascia)}.fonti{grid-template-columns:1fr 1fr}
+/* I tre tasti in basso: la pagina non scorre, scorre solo il contenuto sopra di loro. Così non possono spostarsi. */
+html{height:100%;overflow:hidden}body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+#vista{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#nav{position:relative;inset:auto;flex:none}

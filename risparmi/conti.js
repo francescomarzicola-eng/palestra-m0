@@ -2,11 +2,12 @@
 window.K = {};
 {
 K.CATEGORIE = ['Casa', 'Cibo', 'Trasporti', 'Svago', 'Shopping', 'Regali', 'Salute', 'Abbonamenti', 'Altro'];
+K.FONTI = ['Stipendio', 'Vendite', 'Sito dropshipping', 'Altro'];
 const cent = n => Number.isSafeInteger(n) && n >= 0 && n < 1e10;
 const mese = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 K.valida = v => {
   if (v.tipo === 'spesa') return cent(v.c) && C.eGiorno(v.g) && K.CATEGORIE.includes(v.cat) && typeof v.nota === 'string' && ['Carta', 'Contanti'].includes(v.con);
-  if (v.tipo === 'entrata') return cent(v.c) && C.eGiorno(v.g) && typeof v.nota === 'string' && typeof v.stipendio === 'boolean';
+  if (v.tipo === 'entrata') return cent(v.c) && C.eGiorno(v.g) && typeof v.nota === 'string' && typeof v.stipendio === 'boolean' && (v.fonte == null || K.FONTI.includes(v.fonte));
   if (v.tipo === 'piano') return mese(v.mese) && cent(v.stipendio) && cent(v.risparmio) && v.cat && K.CATEGORIE.every(c => v.cat[c] == null || cent(v.cat[c])) && Array.isArray(v.fisse) && v.fisse.every(f => f && typeof f.nome === 'string' && cent(f.c));
   if (v.tipo === 'obiettivo') return typeof v.nome === 'string' && cent(v.meta) && cent(v.ora);
   return false;
@@ -15,6 +16,10 @@ K.euro = (c, tondo) => new Intl.NumberFormat('it-IT', {style: 'currency', curren
 K.cent = s => { const n = C.numero(s), c = n == null ? NaN : Math.round(n * 100); return cent(c) ? c : null; };
 K.mesePiu = (m, n) => { const [a, b] = m.split('-').map(Number), d = new Date(a, b - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 K.vuoto = {stipendio: 0, risparmio: 0, cat: Object.fromEntries(K.CATEGORIE.map(c => [c, 0])), fisse: []};
+// Da dove arriva un'entrata. Quelle segnate prima delle fonti si riconoscono dal nome.
+K.tredicesima = t => /tredicesima|quattordicesima/i.test(t); // è paga, ma non prende il posto dello stipendio del mese
+K.fonteDa = t => /stipendio|busta paga|tredicesima|quattordicesima/i.test(t) ? 'Stipendio' : /drop ?ship|shopify|\bsito\b|\becommerce|e-commerce/i.test(t) ? 'Sito dropshipping' : /vendu|vendit|vinted|subito|ebay|wallapop/i.test(t) ? 'Vendite' : 'Altro';
+K.fonte = v => v.fonte || (v.stipendio ? 'Stipendio' : K.fonteDa(v.nota));
 const somma = l => l.reduce((a, v) => a + v.c, 0);
 // Ogni mese usa l'ultimo piano deciso fino a quel mese: cambiare il budget oggi non cambia i mesi passati.
 K.piano = (D, m) => {
@@ -27,6 +32,8 @@ K.mese = (D, m, oggi = C.giorno()) => {
   r.stipendio = paga.length ? somma(paga) : p.stipendio;
   r.extra = somma(entrate.filter(e => !e.stipendio));
   r.entrato = r.stipendio + r.extra;
+  r.incassato = somma(entrate);
+  r.fonti = K.FONTI.map(nome => { const l = entrate.filter(v => K.fonte(v) === nome); return {nome, c: somma(l), voci: l}; });
   r.resta = r.entrato - r.fisse - r.risparmio - r.speso;
   r.budget = K.CATEGORIE.reduce((a, c) => a + (p.cat[c] || 0), 0);
   r.cat = K.CATEGORIE.map(c => { const l = spese.filter(s => s.cat === c); return {nome: c, speso: somma(l), budget: p.cat[c] || 0, quante: l.length}; });
@@ -42,7 +49,7 @@ K.consigli = (D, m, oggi) => {
   for (const c of sopra.slice(0, 2)) l.push([`${c.nome}: ${e(c.speso - c.budget)} oltre il budget`, c.quante === 1 ? 'È una spesa sola: se non si ripete, il budget può restare com\'è.' : `Sono ${c.quante} spese. Toccala per vedere quali, e decidi se il budget era troppo basso.`]);
   const abb = r.piano.fisse.filter(f => /abbon/i.test(f.nome)).reduce((a, f) => a + f.c, 0) + r.cat.find(c => c.nome === 'Abbonamenti').speso;
   if (abb) l.push([`Abbonamenti: ${e(abb)} questo mese`, `Se restano così sono ${e(abb * 12, true)} in un anno. Uno che non hai aperto nell'ultimo mese si può disdire.`]);
-  if (r.extra) l.push([`${e(r.extra)} di entrate in più`, 'Non torneranno il mese prossimo: spostali subito sul fondo, prima che si mescolino alle spese.']);
+  const una = r.fonti[3].c + somma(r.fonti[0].voci.filter(v => !v.stipendio)); if (una) l.push([`${e(una)} di entrate in più`, 'Forse non torneranno il mese prossimo: spostali subito sul fondo, prima che si mescolino alle spese.']);
   const piccole = r.spese.filter(s => s.c <= 1000);
   if (piccole.length >= 5) l.push([`${piccole.length} spese sotto i 10 €`, `Insieme fanno ${e(somma(piccole))}.`]);
   const prima = K.mese(D, K.mesePiu(m, -1), oggi);
@@ -90,7 +97,7 @@ K.leggiRiga = (D, riga, oggi = C.giorno()) => {
   const cat = K.CATEGORIE.find(x => new RegExp(`^budget (per )?${x}$`, 'i').test(nome));
   if (cat) return {genere: 'budget', cat, c, nome};
   if (mensile) return {genere: /^stipendio/i.test(nome) ? 'stipendio' : /^(salvadanaio|risparmi)/i.test(nome) ? 'risparmio' : 'fissa', c, nome: nome || 'Spesa fissa'};
-  if (/^(incass|stipendio|tredicesima|quattordicesima|entrata|accredit|rimborso ricevuto|vendut|bonus)/i.test(nome)) return {tipo: 'entrata', c, g, nota: nome, det, stipendio: /^stipendio/i.test(nome), noto};
+  if (/^(incass|stipendio|busta paga|tredicesima|quattordicesima|entrat[ae]\b|accredit|rimborso ricevuto|regalo ricevuto|ricevut|guadagn|vendut|vendit|bonus|(sito )?drop ?ship|vinted incass)/i.test(nome)) { const fonte = K.fonteDa(nome); return {tipo: 'entrata', c, g, nota: nome, det, stipendio: fonte === 'Stipendio' && !K.tredicesima(nome), fonte, noto}; }
   return {tipo: 'spesa', c, g, nota: nome, det, cat: K.indovina(D, nome || det), con: contanti ? 'Contanti' : 'Carta', noto};
 };
 K.leggi = (D, testo, oggi) => { const r = {buone: [], no: []}; for (const x of testo.split(/\n+/)) if (x.trim()) { const v = K.leggiRiga(D, x, oggi); v ? r.buone.push(v) : r.no.push(x.trim()); } return r; };
@@ -110,6 +117,6 @@ K.csv = D => {
   // Un apostrofo davanti a = + - @ impedisce al foglio di calcolo di eseguire il testo come formula.
   const q = s => `"${String(s).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""')}"`, n = c => (c / 100).toFixed(2).replace('.', ',');
   return '\ufeffData;Tipo;Importo;Categoria;Pagato con;Nota\r\n' + [...D.tutte('spesa'), ...D.tutte('entrata')].sort((a, b) => a.g < b.g ? -1 : 1)
-    .map(v => [v.g.split('-').reverse().join('/'), v.tipo === 'spesa' ? 'Spesa' : 'Entrata', n(v.c), v.cat || (v.stipendio ? 'Stipendio' : 'Altra entrata'), v.con || '', q([v.nota, v.det].filter(Boolean).join('. '))].join(';')).join('\r\n');
+    .map(v => [v.g.split('-').reverse().join('/'), v.tipo === 'spesa' ? 'Spesa' : 'Entrata', n(v.c), v.cat || K.fonte(v), v.con || '', q([v.nota, v.det].filter(Boolean).join('. '))].join(';')).join('\r\n');
 };
 }

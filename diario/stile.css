@@ -213,3 +213,10 @@ nav.tabs a{display:grid;justify-items:center;gap:2px;padding:7px 0;font-size:13p
 .dpo .vli{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.rwq{display:flex;gap:8px}.rwq .rw{flex:1}.qk{flex:none;width:104px;padding:6px 8px;border-radius:14px;line-height:1.2;font-size:14px;background:#202124}.qk b,.qk small{display:block}.qk b{font-weight:600}.qk small{color:#a9abb0;font-weight:400;font-size:13px;margin-top:2px}
 #an{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));display:none;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 32px);background:#f2f0ea;color:#0a0a0b;border-radius:12px;padding:4px 4px 4px 16px;font-weight:600}#an.on{display:flex}#an button{background:none;color:inherit;text-decoration:underline;padding:0 12px}
 #wks .stat:last-child{grid-column:1/-1}.cfr{margin:14px 0 0;font-size:16px;line-height:1.4}.cfr b{font:700 24px/1 Oswald,sans-serif}
+
+#coach{display:grid;gap:22px;margin:4px 0 22px}#coach p{margin:0}
+.giud{border-left:5px solid var(--mute);padding:2px 0 2px 14px;display:grid;gap:6px}.giud b{font:700 28px/1.1 Oswald,sans-serif}.giud p{font-size:17px;line-height:1.4}.giud .note{font-size:14px;color:#a9abb0}
+.giud.troppo,.giud.male{border-color:var(--acc)}.giud.poco{border-color:#e8a317}.giud.bene{border-color:var(--ok)}
+.adesso h2{font:700 21px/1.15 Oswald,sans-serif;margin:0 0 4px}.adesso .note{font-size:15px;color:#a9abb0}.adesso .dpo b{font-size:16px}.adesso .dpo small{font-size:13px}.adesso .sec{width:100%;margin-top:10px;min-height:46px}
+.pre{margin:6px 0 0;font-size:15px;font-weight:600}.pre:empty{display:none}.aimsg p{margin:6px 0 0}
+.ign{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)}.ign b{font-size:15px}.ignr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.ignr label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;justify-content:space-between;gap:4px}.ignr input{width:100%}.ign .sec{width:100%}
